@@ -15,8 +15,26 @@ class Menu
         ],
 
         [
+            'path' => 'transaksi_detail',
+            'label' => 'Detail Transaksi',
+            'icon' => ''
+        ],
+
+        [
+            'path' => 'kategori',
+            'label' => 'Kategori',
+            'icon' => ''
+        ],
+
+        [
+            'path' => 'log_stok',
+            'label' => 'Log Stok',
+            'icon' => ''
+        ],
+
+        [
             'path' => 'barang',
-            'label' => 'Barang',
+            'label' => 'Produk',
             'icon' => ''
         ],
 
@@ -27,20 +45,26 @@ class Menu
         ],
 
         [
+            'path' => 'rekap_penjualan',
+            'label' => 'Rekap Penjualan',
+            'icon' => ''
+        ],
+
+        [
             'path' => 'transaksi',
             'label' => 'Transaksi',
             'icon' => ''
         ],
 
         [
-            'path' => 'transaksi_detail',
-            'label' => 'Detail Transaksi',
+            'path' => 'user',
+            'label' => 'User',
             'icon' => ''
         ],
 
         [
-            'path' => 'user',
-            'label' => 'User',
+            'path' => 'role_permissions',
+            'label' => 'Role Permissions',
             'icon' => ''
         ],
 
