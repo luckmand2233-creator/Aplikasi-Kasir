@@ -1780,6 +1780,35 @@ body#main {
   font-weight: 400;
 }
 
+.home-dashboard-content {
+  max-width: 1228px;
+  margin: 0 auto;
+  padding: 24px;
+}
+
+.home-stat-card {
+  border: 1px solid #e7e6ec;
+  border-radius: 4px;
+  box-shadow: 0 2px 8px rgba(23, 20, 31, 0.05);
+}
+
+.home-stat-count {
+  margin-top: 4px;
+  color: #252231;
+  font-size: 2rem;
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+.home-stat-icon {
+  color: #4b4770;
+  font-size: 1.8rem;
+}
+
+.home-stat-card .card-footer {
+  background: #fff;
+}
+
 .home-dashboard + .footer,
 #main-content > .footer {
   margin-top: 0;
