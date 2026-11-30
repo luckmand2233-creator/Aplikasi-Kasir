@@ -57,13 +57,11 @@ class TransaksiController extends SecureController
             $this->view->search_template = 'transaksi/search.php';
         }
         $db->join('pelanggan', 'transaksi.id_pelanggan = pelanggan.id_pelanggan', 'INNER');
-        if (!empty($request->orderby)) {
-            $orderby = $request->orderby;
-            $ordertype = !empty($request->ordertype) ? $request->ordertype : ORDER_TYPE;
-            $db->orderBy($orderby, $ordertype);
-        } else {
-            $db->orderBy('transaksi.id_transaksi', ORDER_TYPE);
-        }
+        $this->apply_list_order([
+            'id_transaksi' => 'transaksi.id_transaksi',
+            'id_pelanggan' => 'transaksi.id_pelanggan',
+            'tanggal' => 'transaksi.tanggal'
+        ], 'transaksi.id_transaksi');
         if ($fieldname && in_array($fieldname, ['id_transaksi', 'id_pelanggan', 'tanggal'], true)) {
             $db->where($fieldname, $fieldvalue); //filter by a single field name
         }
