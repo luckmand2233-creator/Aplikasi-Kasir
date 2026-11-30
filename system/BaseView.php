@@ -116,6 +116,12 @@ class BaseView
 	public $view_data = null;
 
 	/**
+	 * Arguments passed to a partial view.
+	 * @var mixed
+	 */
+	public $view_args = null;
+
+	/**
 	 * $_GET which is used to set default values for form fields. 
 	 * can be passed from other pages
 	 * @var array
