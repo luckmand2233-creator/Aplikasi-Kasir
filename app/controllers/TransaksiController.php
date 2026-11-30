@@ -326,15 +326,41 @@ class TransaksiController extends SecureController
         $db = $this->GetModel();
         $tablename = $this->tablename;
         $this->rec_id = $rec_id;
-        //form multiple delete, split record id separated by comma into array
-        $arr_rec_id = array_map('trim', explode(',', $rec_id));
-        $db->where('transaksi.id_transaksi', $arr_rec_id, 'in');
-        $bool = $db->delete($tablename);
-        if ($bool) {
-            $this->set_flash_msg('Record deleted successfully', 'success');
-        } elseif ($db->getLastError()) {
-            $page_error = $db->getLastError();
-            $this->set_flash_msg($page_error, 'danger');
+        $arr_rec_id = array_values(array_filter(array_map('intval', explode(',', (string) $rec_id)), function ($id) {
+            return $id > 0;
+        }));
+        if (empty($arr_rec_id)) {
+            $this->set_flash_msg('Transaksi tidak valid.', 'danger');
+            return $this->redirect('transaksi');
+        }
+        $db->startTransaction();
+        try {
+            $db->where('id_transaksi', $arr_rec_id, 'in')->setQueryOption('FOR UPDATE');
+            $details = $db->get('transaksi_detail', null, ['id_detail', 'id_barang', 'jumlah']);
+            foreach ($details ?: [] as $detail) {
+                $result = StockService::change(
+                    $db,
+                    $detail['id_barang'],
+                    (int) $detail['jumlah'],
+                    'masuk',
+                    'Pembatalan transaksi #' . implode(',', $arr_rec_id),
+                    get_active_user('id_user')
+                );
+                if (!$result['ok']) {
+                    throw new RuntimeException($result['error']);
+                }
+            }
+            $db->where('id_transaksi', $arr_rec_id, 'in');
+            if (!$db->delete($tablename)) {
+                throw new RuntimeException('Transaksi gagal dihapus.');
+            }
+            $db->commit();
+            $this->set_flash_msg('Transaksi dihapus dan stok dikembalikan.', 'success');
+        } catch (Throwable $e) {
+            if ($db->transaction) {
+                $db->rollback();
+            }
+            $this->set_flash_msg($e->getMessage(), 'danger');
         }
         return $this->redirect('transaksi');
     }

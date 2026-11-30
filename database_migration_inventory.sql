@@ -5,6 +5,7 @@ CREATE TABLE `kategori` (
     PRIMARY KEY (`id_kategori`),
     UNIQUE KEY `uq_kategori_nama` (`nama_kategori`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+INSERT INTO `kategori` (`id_kategori`, `nama_kategori`) VALUES (1, 'Umum');
 
 ALTER TABLE `barang`
     ADD COLUMN `id_kategori` INT UNSIGNED DEFAULT NULL AFTER `id_barang`,

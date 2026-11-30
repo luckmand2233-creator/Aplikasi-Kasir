@@ -16,6 +16,38 @@ class Transaksi_detailController extends SecureController
         $price = $db->getValue('barang', 'harga_barang');
         return $price === false || $price === null ? null : $price;
     }
+
+    private function sync_detail_stock($db, $before, $after)
+    {
+        $old_product = (int) $before['id_barang'];
+        $new_product = (int) $after['id_barang'];
+        $old_quantity = (int) $before['jumlah'];
+        $new_quantity = (int) $after['jumlah'];
+        $user_id = get_active_user('id_user');
+        $changes = [];
+        if ($old_product === $new_product) {
+            $delta = $old_quantity - $new_quantity;
+            if ($delta !== 0) {
+                $changes[] = [$old_product, $delta, $delta > 0 ? 'masuk' : 'keluar'];
+            }
+        } else {
+            $changes[] = [$old_product, $old_quantity, 'masuk'];
+            $changes[] = [$new_product, -$new_quantity, 'keluar'];
+        }
+        foreach ($changes as $change) {
+            $result = StockService::change(
+                $db,
+                $change[0],
+                $change[1],
+                $change[2],
+                'Koreksi detail transaksi #' . (int) $before['id_detail'],
+                $user_id
+            );
+            if (!$result['ok']) {
+                throw new RuntimeException($result['error']);
+            }
+        }
+    }
     /**
      * List page records
      * @param $fieldname (filter record by a field)
@@ -171,12 +203,44 @@ class Transaksi_detailController extends SecureController
                 $allmodeldata[] = $modeldata;
             }
             if ($this->validated()) {
-                $rec_id = $this->rec_id = $db->insertMulti($tablename, $allmodeldata);
-                if ($rec_id) {
-                    $this->set_flash_msg('Record added successfully', 'success');
+                $owns_transaction = !$db->transaction;
+                if ($owns_transaction) {
+                    $db->startTransaction();
+                }
+                try {
+                    $last_id = null;
+                    foreach ($allmodeldata as $item) {
+                        $stock_result = StockService::change(
+                            $db,
+                            $item['id_barang'],
+                            -(int) $item['jumlah'],
+                            'keluar',
+                            $parent_id ? 'Penjualan transaksi #' . (int) $parent_id : 'Penjualan',
+                            get_active_user('id_user')
+                        );
+                        if (!$stock_result['ok']) {
+                            throw new RuntimeException($stock_result['error']);
+                        }
+                        $last_id = $db->insert($tablename, $item);
+                        if (!$last_id) {
+                            throw new RuntimeException('Detail transaksi gagal disimpan.');
+                        }
+                    }
+                    if ($owns_transaction) {
+                        $db->commit();
+                    }
+                    $this->rec_id = $last_id;
+                    if ($this->return_value) {
+                        return $last_id;
+                    }
+                    $this->set_flash_msg('Transaksi detail dan perubahan stok berhasil disimpan.', 'success');
                     return $this->redirect('transaksi_detail');
-                } else {
-                    $this->set_page_error(); //check if there's any db error and pass it to the view
+                } catch (Throwable $e) {
+                    if ($owns_transaction && $db->transaction) {
+                        $db->rollback();
+                    }
+                    $this->set_page_error($e->getMessage());
+                    return $this->return_value ? null : $this->render_view('transaksi_detail/add.php');
                 }
             }
         }
@@ -224,22 +288,30 @@ class Transaksi_detailController extends SecureController
                 }
             }
             if ($this->validated()) {
-                $db->where('transaksi_detail.id_detail', $rec_id);
-                $bool = $db->update($tablename, $modeldata);
-                $numRows = $db->getRowCount(); //number of affected rows. 0 = no record field updated
-                if ($bool && $numRows) {
-                    $this->set_flash_msg('Record updated successfully', 'success');
-                    return $this->redirect('transaksi_detail');
-                } else {
-                    if ($db->getLastError()) {
-                        $this->set_page_error();
-                    } elseif (!$numRows) {
-                        //not an error, but no record was updated
-                        $page_error = 'No record updated';
-                        $this->set_page_error($page_error);
-                        $this->set_flash_msg($page_error, 'warning');
-                        return $this->redirect('transaksi_detail');
+                $db->startTransaction();
+                try {
+                    $db->where('id_detail', $rec_id)->setQueryOption('FOR UPDATE');
+                    $before = $db->getOne($tablename, ['id_detail', 'id_barang', 'jumlah']);
+                    if (!$before) {
+                        throw new RuntimeException('Detail transaksi tidak ditemukan.');
                     }
+                    $after = [
+                        'id_barang' => $modeldata['id_barang'],
+                        'jumlah' => $modeldata['jumlah']
+                    ];
+                    $this->sync_detail_stock($db, $before, $after);
+                    $db->where('id_detail', $rec_id);
+                    if (!$db->update($tablename, $modeldata)) {
+                        throw new RuntimeException('Detail transaksi gagal diperbarui.');
+                    }
+                    $db->commit();
+                    $this->set_flash_msg('Detail transaksi dan stok berhasil diperbarui.', 'success');
+                    return $this->redirect('transaksi_detail');
+                } catch (Throwable $e) {
+                    if ($db->transaction) {
+                        $db->rollback();
+                    }
+                    $this->set_page_error($e->getMessage());
                 }
             }
         }
@@ -267,6 +339,10 @@ class Transaksi_detailController extends SecureController
         $this->fields = ['id_barang', 'jumlah'];
         $page_error = null;
         if ($formdata) {
+            if (!isset($formdata['name'], $formdata['value']) ||
+                !in_array($formdata['name'], ['id_barang', 'jumlah'], true)) {
+                return render_error('Kolom detail transaksi tidak valid.', 400);
+            }
             $postdata = [];
             $fieldname = $formdata['name'];
             $fieldvalue = $formdata['value'];
@@ -291,21 +367,29 @@ class Transaksi_detailController extends SecureController
                 }
             }
             if ($this->validated()) {
-                $db->where('transaksi_detail.id_detail', $rec_id);
-                $bool = $db->update($tablename, $modeldata);
-                $numRows = $db->getRowCount();
-                if ($bool && $numRows) {
-                    return render_json([
-                        'num_rows' => $numRows,
-                        'rec_id' => $rec_id
-                    ]);
-                } else {
-                    if ($db->getLastError()) {
-                        $page_error = $db->getLastError();
-                    } elseif (!$numRows) {
-                        $page_error = 'No record updated';
+                $db->startTransaction();
+                try {
+                    $db->where('id_detail', $rec_id)->setQueryOption('FOR UPDATE');
+                    $before = $db->getOne($tablename, ['id_detail', 'id_barang', 'jumlah']);
+                    if (!$before) {
+                        throw new RuntimeException('Detail transaksi tidak ditemukan.');
                     }
-                    render_error($page_error);
+                    $after = [
+                        'id_barang' => $modeldata['id_barang'] ?? $before['id_barang'],
+                        'jumlah' => $modeldata['jumlah'] ?? $before['jumlah']
+                    ];
+                    $this->sync_detail_stock($db, $before, $after);
+                    $db->where('id_detail', $rec_id);
+                    if (!$db->update($tablename, $modeldata)) {
+                        throw new RuntimeException('Detail transaksi gagal diperbarui.');
+                    }
+                    $db->commit();
+                    return render_json(['num_rows' => 1, 'rec_id' => $rec_id]);
+                } catch (Throwable $e) {
+                    if ($db->transaction) {
+                        $db->rollback();
+                    }
+                    render_error($e->getMessage(), 400);
                 }
             } else {
                 render_error($this->view->page_error);
@@ -325,15 +409,41 @@ class Transaksi_detailController extends SecureController
         $db = $this->GetModel();
         $tablename = $this->tablename;
         $this->rec_id = $rec_id;
-        //form multiple delete, split record id separated by comma into array
-        $arr_rec_id = array_map('trim', explode(',', $rec_id));
-        $db->where('transaksi_detail.id_detail', $arr_rec_id, 'in');
-        $bool = $db->delete($tablename);
-        if ($bool) {
-            $this->set_flash_msg('Record deleted successfully', 'success');
-        } elseif ($db->getLastError()) {
-            $page_error = $db->getLastError();
-            $this->set_flash_msg($page_error, 'danger');
+        $arr_rec_id = array_values(array_filter(array_map('intval', explode(',', (string) $rec_id)), function ($id) {
+            return $id > 0;
+        }));
+        if (empty($arr_rec_id)) {
+            $this->set_flash_msg('Detail transaksi tidak valid.', 'danger');
+            return $this->redirect('transaksi_detail');
+        }
+        $db->startTransaction();
+        try {
+            $db->where('id_detail', $arr_rec_id, 'in')->setQueryOption('FOR UPDATE');
+            $details = $db->get($tablename, null, ['id_detail', 'id_barang', 'jumlah']);
+            foreach ($details ?: [] as $detail) {
+                $result = StockService::change(
+                    $db,
+                    $detail['id_barang'],
+                    (int) $detail['jumlah'],
+                    'masuk',
+                    'Pembatalan detail transaksi #' . (int) $detail['id_detail'],
+                    get_active_user('id_user')
+                );
+                if (!$result['ok']) {
+                    throw new RuntimeException($result['error']);
+                }
+            }
+            $db->where('id_detail', $arr_rec_id, 'in');
+            if (!$db->delete($tablename)) {
+                throw new RuntimeException('Detail transaksi gagal dihapus.');
+            }
+            $db->commit();
+            $this->set_flash_msg('Detail transaksi dihapus dan stok dikembalikan.', 'success');
+        } catch (Throwable $e) {
+            if ($db->transaction) {
+                $db->rollback();
+            }
+            $this->set_flash_msg($e->getMessage(), 'danger');
         }
         return $this->redirect('transaksi_detail');
     }
