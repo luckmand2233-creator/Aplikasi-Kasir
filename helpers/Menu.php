@@ -34,7 +34,7 @@ class Menu
 
         [
             'path' => 'transaksi_detail',
-            'label' => 'Transaksi Detail',
+            'label' => 'Detail Transaksi',
             'icon' => ''
         ],
 
@@ -42,15 +42,23 @@ class Menu
             'path' => 'user',
             'label' => 'User',
             'icon' => ''
+        ],
+
+        [
+            'path' => 'roles',
+            'label' => 'Roles',
+            'icon' => ''
         ]
     ];
 
     public static $role = [
         [
+            'id' => 1,
             'value' => 'Karyawan',
             'label' => 'Karyawan'
         ],
         [
+            'id' => 2,
             'value' => 'Operasional',
             'label' => 'Operasional'
         ]
