@@ -1715,3 +1715,93 @@ body {
   display: inline;
   max-height: 30px;
 }
+
+/* Dashboard layout inspired by the supplied reference. */
+#topbar {
+  min-height: 64px;
+  padding: 0 18px;
+  background-color: #17141f !important;
+}
+
+body#main {
+  padding-top: 64px;
+}
+
+#topbar .container-fluid {
+  min-height: 64px;
+}
+
+#topbar .navbar-brand {
+  min-width: 0;
+  margin-right: 28px;
+  white-space: nowrap;
+}
+
+#topbar .app-main-nav {
+  flex-direction: row;
+  flex-wrap: wrap;
+}
+
+#topbar .app-main-nav .nav-link {
+  padding: 10px 9px;
+  color: #c8c5d0;
+  white-space: nowrap;
+}
+
+#topbar .app-main-nav .nav-link:hover,
+#topbar .app-main-nav .nav-link.active {
+  color: #fff;
+}
+
+#topbar .navbar-nav .dropdown-menu {
+  position: absolute;
+}
+
+#main #main-content,
+#main #main-content.active {
+  width: 100%;
+}
+
+#main #page-content {
+  min-height: calc(100vh - 124px);
+  background: #fff;
+}
+
+.home-dashboard-heading {
+  min-height: 60px;
+  padding: 13px max(24px, calc((100% - 1180px) / 2));
+  background: #f7f7fb;
+}
+
+.home-dashboard-heading h1 {
+  margin: 0;
+  color: #555;
+  font-size: 22px;
+  font-weight: 400;
+}
+
+.home-dashboard + .footer,
+#main-content > .footer {
+  margin-top: 0;
+  padding: 20px 0;
+  background: #fff;
+}
+
+@media (max-width: 767.98px) {
+  #topbar {
+    padding: 0 10px;
+  }
+
+  #topbar .app-main-nav {
+    flex-direction: column;
+  }
+
+  #topbar .navbar-collapse {
+    max-height: calc(100vh - 64px);
+    overflow-y: auto;
+  }
+
+  #main #page-content {
+    min-height: calc(100vh - 150px);
+  }
+}
