@@ -51,7 +51,9 @@ class KategoriController extends SecureController
         }
         $this->view->page_title = 'Tambah Kategori';
         return $this->render_view('kategori/form.php', (object) [
-            'nama_kategori' => $formdata['nama_kategori'] ?? ''
+            'nama_kategori' => isset($formdata['nama_kategori']) && is_string($formdata['nama_kategori'])
+                ? $formdata['nama_kategori']
+                : ''
         ]);
     }
 
@@ -84,7 +86,9 @@ class KategoriController extends SecureController
             http_response_code(404);
             return $this->redirect('kategori');
         }
-        $record['nama_kategori'] = $formdata['nama_kategori'] ?? $record['nama_kategori'];
+        $record['nama_kategori'] = isset($formdata['nama_kategori']) && is_string($formdata['nama_kategori'])
+            ? $formdata['nama_kategori']
+            : $record['nama_kategori'];
         $this->view->page_title = 'Edit Kategori';
         return $this->render_view('kategori/form.php', (object) $record);
     }

@@ -39,7 +39,7 @@ class SharedController extends BaseController
     function transaksi_detail_id_barang_option_list()
     {
         $db = $this->GetModel();
-        $sqltext = 'SELECT  DISTINCT id_barang AS value,nama_barang AS label FROM barang';
+        $sqltext = "SELECT id_barang AS value, CONCAT(nama_barang, ' (stok: ', stok, ')') AS label FROM barang WHERE stok > 0 ORDER BY nama_barang ASC";
         $queryparams = null;
         $arr = $db->rawQuery($sqltext, $queryparams);
         return $arr;

@@ -46,7 +46,7 @@ class ACL
             'produk' => ['list', 'view', 'add', 'edit', 'delete'],
             'barang' => ['list', 'view', 'add', 'edit', 'editfield', 'delete', 'import_data'],
             'pelanggan' => ['list', 'view'],
-            'transaksi' => ['list', 'view'],
+            'transaksi' => ['list', 'view', 'add'],
             'transaksi_detail' => ['list', 'view'],
             'user' => ['list', 'view']
         ]

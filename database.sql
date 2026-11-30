@@ -27,6 +27,7 @@ CREATE TABLE IF NOT EXISTS `kategori` (
     PRIMARY KEY (`id_kategori`),
     UNIQUE KEY `uq_kategori_nama` (`nama_kategori`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+INSERT IGNORE INTO `kategori` (`id_kategori`, `nama_kategori`) VALUES (1, 'Umum');
 
 CREATE TABLE IF NOT EXISTS `barang` (
     `id_barang` INT UNSIGNED NOT NULL AUTO_INCREMENT,

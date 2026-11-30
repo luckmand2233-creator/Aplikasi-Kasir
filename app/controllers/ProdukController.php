@@ -27,7 +27,8 @@ class ProdukController extends SecureController
         $price = $price_text !== '' && is_numeric($price_text) ? (float) $price_text : null;
         $stock = filter_var($formdata['stok_awal'] ?? null, FILTER_VALIDATE_INT);
         if ($name === '' || strlen($name) > 150 || $category_id === false || $category_id < 1 ||
-            $price === null || $price < 0 || ($include_stock && ($stock === false || $stock < 0))) {
+            $price === null || $price < 0 || $price > 9999999999.99 ||
+            ($include_stock && ($stock === false || $stock < 0 || $stock > 4294967295))) {
             return ['ok' => false, 'error' => 'Nama, kategori, harga, dan jumlah stok harus diisi dengan benar.'];
         }
         $db = $this->GetModel();
@@ -62,10 +63,16 @@ class ProdukController extends SecureController
             'barang.harga_barang', 'barang.stok'
         ]);
         $this->view->page_title = 'Produk';
+        $total_records = (int) $total->totalCount;
+        $page_size = (int) $pagination[1];
+        $page_number = (int) floor($pagination[0] / $page_size) + 1;
         return $this->render_view('produk/list.php', (object) [
             'records' => $records ?: [],
-            'total_records' => (int) $total->totalCount,
-            'search' => $search
+            'total_records' => $total_records,
+            'search' => $search,
+            'page_number' => $page_number,
+            'total_pages' => (int) ceil($total_records / $page_size),
+            'page_size' => $page_size
         ]);
     }
 
@@ -74,7 +81,8 @@ class ProdukController extends SecureController
         $record = (object) ['nama_barang' => '', 'harga_barang' => '', 'id_kategori' => '', 'stok_awal' => ''];
         if ($formdata) {
             foreach (['nama_barang', 'harga_barang', 'id_kategori', 'stok_awal'] as $key) {
-                $record->$key = $formdata[$key] ?? '';
+                $value = $formdata[$key] ?? '';
+                $record->$key = is_scalar($value) ? (string) $value : '';
             }
             $result = $this->valid_product_data($formdata, true);
             if (!$result['ok']) {
@@ -137,7 +145,11 @@ class ProdukController extends SecureController
             $result = $this->valid_product_data($formdata);
             if (!$result['ok']) {
                 $this->set_page_error($result['error']);
-                $record = array_merge($record, $formdata);
+                foreach (['nama_barang', 'harga_barang', 'id_kategori'] as $key) {
+                    if (isset($formdata[$key]) && is_scalar($formdata[$key])) {
+                        $record[$key] = (string) $formdata[$key];
+                    }
+                }
             } else {
                 $db->where('id_barang', $id);
                 if ($db->update($this->tablename, $result['data'])) {
@@ -159,10 +171,13 @@ class ProdukController extends SecureController
     {
         Csrf::cross_check();
         $db = $this->GetModel();
-        $db->where('id_barang', $id);
-        if ($db->delete($this->tablename)) {
+        try {
+            $db->where('id_barang', $id);
+            if (!$db->delete($this->tablename)) {
+                throw new RuntimeException('Produk tidak ditemukan.');
+            }
             $this->set_flash_msg('Produk berhasil dihapus.', 'success');
-        } else {
+        } catch (Throwable $e) {
             $this->set_flash_msg('Produk yang sudah tercatat di transaksi atau log stok tidak dapat dihapus.', 'danger');
         }
         return $this->redirect('produk');
