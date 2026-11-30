@@ -102,10 +102,15 @@ class Router
 	 */
 	function init()
 	{
-		$basepath = implode('/', array_slice(explode('/', $_SERVER['SCRIPT_NAME']), 0, -1)) . '/';
-		// for now, we are only interested with the path only.
-		$page_url  = substr($_SERVER['REQUEST_URI'], strlen($basepath));
-		$path = parse_url($page_url, PHP_URL_PATH);
+		if (isset($_GET['request_uri']) && is_string($_GET['request_uri'])) {
+			$path = parse_url($_GET['request_uri'], PHP_URL_PATH);
+			$path = trim($path, "/");
+		} else {
+			$basepath = implode('/', array_slice(explode('/', $_SERVER['SCRIPT_NAME']), 0, -1)) . '/';
+			// for now, we are only interested with the path only.
+			$page_url  = substr($_SERVER['REQUEST_URI'], strlen($basepath));
+			$path = parse_url($page_url, PHP_URL_PATH);
+		}
 		$this->run($path);
 	}
 

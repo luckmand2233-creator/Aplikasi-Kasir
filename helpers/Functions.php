@@ -198,7 +198,7 @@ function redirect($url)
  */
 function redirect_to_page($path = null)
 {
-	header("location:" . SITE_ADDR . $path);
+	header("location:" . app_route_url($path));
 }
 
 /**
@@ -209,7 +209,7 @@ function redirect_to_page($path = null)
 function redirect_to_action($action_name)
 {
 	$page = Router::$page_name;
-	header("location:" . SITE_ADDR . $page . "/" . $action_name);
+	header("location:" . app_route_url($page . "/" . $action_name));
 }
 
 /**
@@ -827,7 +827,6 @@ function make_readable($string = '')
  */
 function print_link($link = "")
 {
-	
 	//check if is a valid Link
 	if (filter_var($link, FILTER_VALIDATE_URL) !== FALSE) {
 		echo $link;
@@ -835,8 +834,54 @@ function print_link($link = "")
 		echo  $link;
 	}
 	else{ //link must be a path.
-		echo SITE_ADDR . $link;
+		echo app_route_url($link);
 	}
+}
+
+function app_route_url($link = "")
+{
+	$link = (string) $link;
+	if (
+		filter_var($link, FILTER_VALIDATE_URL) !== false ||
+		stripos($link, "tel:") === 0 ||
+		stripos($link, "mailto:") === 0
+	) {
+		return $link;
+	}
+
+	$parts = parse_url($link);
+	if ($parts === false) {
+		return SITE_ADDR;
+	}
+
+	$path = isset($parts['path']) ? ltrim($parts['path'], "/") : "";
+	if ($path === "") {
+		return SITE_ADDR . $link;
+	}
+
+	$is_static_path = preg_match("~^(assets|uploads)(/|$)~i", $path);
+	if ($is_static_path) {
+		$url = SITE_ADDR . $path;
+		if (!empty($parts['query'])) {
+			$url .= "?" . $parts['query'];
+		}
+		if (!empty($parts['fragment'])) {
+			$url .= "#" . $parts['fragment'];
+		}
+		return $url;
+	}
+
+	// Route application links through index.php so they work without server rewrite rules.
+	$query = array();
+	if (!empty($parts['query'])) {
+		parse_str($parts['query'], $query);
+	}
+	$query['request_uri'] = $path;
+	$url = SITE_ADDR . "index.php?" . http_build_query($query);
+	if (!empty($parts['fragment'])) {
+		$url .= "#" . $parts['fragment'];
+	}
+	return $url;
 }
 /**
  * Print out language translation of the default language
