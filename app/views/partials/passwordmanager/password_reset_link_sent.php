@@ -3,24 +3,18 @@
 	<hr />
 	<div class="">
 		<h4 class="text-info bold">
-			<i class="fa fa-envelope"></i> A message has been sent to your email. Kindly follow the link to reset your password
+			<i class="fa fa-envelope"></i> If the email belongs to an account, a password reset message will be sent. Check your inbox.
 		</h4>
-		<?php
-		if (DEVELOPMENT_MODE) {
-			?>
+		<?php if (DEVELOPMENT_MODE) { ?>
 			<div class="text-muted">
 				To edit this file, browse to :- <i>app/view/partials/passwordmanager/password_reset_link_sent.php</i>
 			</div>
-		<?php
-		}
-		?>
+		<?php } ?>
 	</div>
 	<hr />
-	<a href="<?php print_link(""); ?>" class="btn btn-info">Click here to login</a>
-	<?php
-	if (DEVELOPMENT_MODE) {
-		$mailbody = $this->view_data;
-		?>
+	<a href="<?php print_link(''); ?>" class="btn btn-info">Click here to login</a>
+	<?php if (DEVELOPMENT_MODE) {
+     $mailbody = $this->view_data; ?>
 		<hr />
 		<div class="bg-light p-4 border">
 			<div class="text-danger">
@@ -34,6 +28,5 @@
 			<?php echo $mailbody; ?>
 		</div>
 	<?php
-	}
-	?>
+ } ?>
 </div>

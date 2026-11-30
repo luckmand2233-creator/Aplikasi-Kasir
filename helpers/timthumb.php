@@ -29,8 +29,8 @@ if(! defined('MEMORY_LIMIT') )				define ('MEMORY_LIMIT', '30M');							// Set P
 if(! defined('BLOCK_EXTERNAL_LEECHERS') ) 	define ('BLOCK_EXTERNAL_LEECHERS', false);				// If the image or webshot is being loaded on an external site, display a red "No Hotlinking" gif.
 
 //Image fetching and caching
-if(! defined('ALLOW_EXTERNAL') )			define ('ALLOW_EXTERNAL', TRUE);						// Allow image fetching from external websites. Will check against ALLOWED_SITES if ALLOW_ALL_EXTERNAL_SITES is false
-if(! defined('ALLOW_ALL_EXTERNAL_SITES') ) 	define ('ALLOW_ALL_EXTERNAL_SITES', TRUE);				// Less secure. 
+if(! defined('ALLOW_EXTERNAL') )			define ('ALLOW_EXTERNAL', FALSE);						// External fetches are disabled to prevent server-side request forgery.
+if(! defined('ALLOW_ALL_EXTERNAL_SITES') ) 	define ('ALLOW_ALL_EXTERNAL_SITES', FALSE);				// External fetches are disabled.
 if(! defined('FILE_CACHE_ENABLED') ) 		define ('FILE_CACHE_ENABLED', TRUE);					// Should we store resized/modified images on disk to speed things up?
 if(! defined('FILE_CACHE_TIME_BETWEEN_CLEANS'))	define ('FILE_CACHE_TIME_BETWEEN_CLEANS', 86400);	// How often the cache is cleaned 
 
@@ -1095,7 +1095,7 @@ class timthumb {
 	protected function securityChecks(){
 	}
 	protected function param($property, $default = ''){
-		$get =  filter_input_array(INPUT_GET, FILTER_SANITIZE_STRING);
+		$get = (isset($_GET) && is_array($_GET) ? $_GET : array());
 		if (isset ($get[$property])) {
 			return $get[$property];
 		} else {

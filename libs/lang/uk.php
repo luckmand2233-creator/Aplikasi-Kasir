@@ -1,5 +1,5 @@
 <?php
-return array(
+return [
     'validate_required' => 'Поле {field} є обов’язковим',
     'validate_valid_email' => 'Поле {field} має бути Email адресою',
     'validate_max_len' => 'У полі {field} має бути максимум {param} символів',
@@ -41,5 +41,5 @@ return array(
     'validate_valid_json_string' => 'Поле {field} має бути валідним JSON рядком',
     'validate_valid_array_size_greater' => 'Поле {field} має містити мінімум {param} значень',
     'validate_valid_array_size_lesser' => 'Поле {field} повинно містити максимум {param} значень',
-    'validate_valid_array_size_equal' => 'Поле {field} має містити рівно {param} значень',
-);
+    'validate_valid_array_size_equal' => 'Поле {field} має містити рівно {param} значень'
+];

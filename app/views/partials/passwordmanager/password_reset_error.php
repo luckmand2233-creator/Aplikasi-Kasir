@@ -9,9 +9,9 @@
 			Please you can try reseting your password by following these steps 
 			<br />
 			<br />
-			<a href="<?php print_link("passwordmanager/") ?>" class="btn btn-primary">Reset Password</a>
+			<a href="<?php print_link('passwordmanager/'); ?>" class="btn btn-primary">Reset Password</a>
 			
-			<a href="<?php print_link(""); ?>" class="btn btn-info">Click here to login</a>
+			<a href="<?php print_link(''); ?>" class="btn btn-info">Click here to login</a>
 		</div>
 	</div>
 </div>
