@@ -17,6 +17,7 @@ class IndexController extends BaseController{
 			$this->redirect(HOME_PAGE);
 		}
 		else{
+			$this->view->page_title = SITE_NAME;
 			$this->render_view("index/index.php");
 		}
 	}
