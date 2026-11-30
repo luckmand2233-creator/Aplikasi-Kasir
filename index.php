@@ -35,7 +35,7 @@ if (DEVELOPMENT_MODE == true) {
     //errors will not be displayed on the pages but log to files
     error_reporting(E_ALL);
     ini_set('log_errors', 'On');
-    ini_set('error_log', 'error.log');
+    ini_set('error_log', ROOT . 'error.log');
     ini_set('display_errors', 'Off');
 }
 //
@@ -115,6 +115,16 @@ require SYSTEM_DIR . 'Router.php';
 //display page with the exceptions
 function exception_handler($exception)
 {
+    http_response_code(500);
+    error_log(
+        sprintf(
+            'Unhandled %s: %s in %s:%d',
+            get_class($exception),
+            $exception->getMessage(),
+            $exception->getFile(),
+            $exception->getLine()
+        )
+    );
     $view = new BaseView();
     $view->render('errors/error_server.php', $exception, 'info_layout.php');
     exit();

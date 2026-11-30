@@ -107,12 +107,12 @@ define('DEFAULT_EMAIL', '');
 define('DEFAULT_EMAIL_ACCOUNT_NAME', '');
 
 // Database Configuration Settings
-define('DB_HOST', 'localhost');
+define('DB_HOST', getenv('KASIR_DB_HOST') !== false ? getenv('KASIR_DB_HOST') : 'localhost');
 define('DB_USERNAME', getenv('KASIR_DB_USERNAME') !== false ? getenv('KASIR_DB_USERNAME') : 'root'); // local development fallback; configure a least-privilege account in production
 define('DB_PASSWORD', getenv('KASIR_DB_PASSWORD') !== false ? getenv('KASIR_DB_PASSWORD') : '');
 define('DB_NAME', getenv('KASIR_DB_NAME') !== false ? getenv('KASIR_DB_NAME') : 'db_toko_gerabah');
 define('DB_TYPE', 'mysql');
-define('DB_PORT', '');
+define('DB_PORT', getenv('KASIR_DB_PORT') !== false ? getenv('KASIR_DB_PORT') : '');
 define('DB_CHARSET', 'utf8mb4');
 
 define('MAX_RECORD_COUNT', 20); //Default Max Records to Retrieve  per Page
