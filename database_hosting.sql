@@ -15,12 +15,26 @@ CREATE TABLE IF NOT EXISTS `user` (
     UNIQUE KEY `uq_user_email` (`email`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+CREATE TABLE IF NOT EXISTS `kategori` (
+    `id_kategori` INT UNSIGNED NOT NULL AUTO_INCREMENT,
+    `nama_kategori` VARCHAR(100) NOT NULL,
+    PRIMARY KEY (`id_kategori`),
+    UNIQUE KEY `uq_kategori_nama` (`nama_kategori`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
 CREATE TABLE IF NOT EXISTS `barang` (
     `id_barang` INT UNSIGNED NOT NULL AUTO_INCREMENT,
+    `id_kategori` INT UNSIGNED DEFAULT NULL,
     `nama_barang` VARCHAR(150) NOT NULL,
     `harga_barang` DECIMAL(12,2) NOT NULL,
+    `stok` INT UNSIGNED NOT NULL DEFAULT 0,
     PRIMARY KEY (`id_barang`),
-    KEY `idx_barang_nama` (`nama_barang`)
+    KEY `idx_barang_nama` (`nama_barang`),
+    KEY `idx_barang_kategori` (`id_kategori`),
+    CONSTRAINT `fk_barang_kategori`
+        FOREIGN KEY (`id_kategori`) REFERENCES `kategori` (`id_kategori`)
+        ON UPDATE CASCADE
+        ON DELETE SET NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE IF NOT EXISTS `pelanggan` (
@@ -59,4 +73,26 @@ CREATE TABLE IF NOT EXISTS `transaksi_detail` (
         FOREIGN KEY (`id_barang`) REFERENCES `barang` (`id_barang`)
         ON UPDATE CASCADE
         ON DELETE RESTRICT
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS `log_stok` (
+    `id_log_stok` BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+    `id_barang` INT UNSIGNED NOT NULL,
+    `id_user` INT UNSIGNED DEFAULT NULL,
+    `jenis` ENUM('masuk', 'keluar', 'penyesuaian') NOT NULL,
+    `jumlah` INT UNSIGNED NOT NULL,
+    `stok_sebelum` INT UNSIGNED NOT NULL,
+    `stok_sesudah` INT UNSIGNED NOT NULL,
+    `keterangan` VARCHAR(255) NOT NULL DEFAULT '',
+    `tanggal` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    PRIMARY KEY (`id_log_stok`),
+    KEY `idx_log_stok_barang_tanggal` (`id_barang`, `tanggal`),
+    CONSTRAINT `fk_log_stok_barang`
+        FOREIGN KEY (`id_barang`) REFERENCES `barang` (`id_barang`)
+        ON UPDATE CASCADE
+        ON DELETE RESTRICT,
+    CONSTRAINT `fk_log_stok_user`
+        FOREIGN KEY (`id_user`) REFERENCES `user` (`id_user`)
+        ON UPDATE CASCADE
+        ON DELETE SET NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;

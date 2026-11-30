@@ -13,11 +13,12 @@ class ACL
      */
     public static $role_pages = [
         'karyawan' => [
-            'kategori' => ['list'],
-            'log_stok' => ['list'],
+            'kategori' => ['list', 'add', 'edit', 'delete'],
+            'log_stok' => ['list', 'add'],
             'rekap_penjualan' => ['list'],
             'role_permissions' => ['list'],
             'roles' => ['list', 'view'],
+            'produk' => ['list', 'view', 'add', 'edit', 'delete'],
             'barang' => ['list', 'view', 'add', 'edit', 'editfield', 'delete', 'import_data'],
             'pelanggan' => ['list', 'view', 'add', 'edit', 'editfield', 'delete', 'import_data'],
             'transaksi' => ['list', 'view', 'add', 'edit', 'editfield', 'delete', 'import_data'],
@@ -37,11 +38,12 @@ class ACL
         ],
 
         'operasional' => [
-            'kategori' => ['list'],
-            'log_stok' => ['list'],
+            'kategori' => ['list', 'add', 'edit', 'delete'],
+            'log_stok' => ['list', 'add'],
             'rekap_penjualan' => ['list'],
             'role_permissions' => ['list'],
             'roles' => ['list', 'view'],
+            'produk' => ['list', 'view', 'add', 'edit', 'delete'],
             'barang' => ['list', 'view', 'add', 'edit', 'editfield', 'delete', 'import_data'],
             'pelanggan' => ['list', 'view'],
             'transaksi' => ['list', 'view'],
