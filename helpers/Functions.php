@@ -5,45 +5,60 @@
  * @category  General
  */
 
-
 /**
  * Get Logged In User Details From The Session
- * @param $field Get particular field value of the active user  otherwise return array of active user fields 
+ * @param $field Get particular field value of the active user  otherwise return array of active user fields
  * @return string | array
  */
 function get_active_user($field = null, $default_value = null)
 {
-	if (!empty($field)) {
-		$user_data = get_session('user_data');
-		if (!empty($user_data) && !empty($user_data[$field])) {
-			return $user_data[$field];
-		}
-		return $default_value;
-	} else {
-		return get_session('user_data');
-	}
+    if (!empty($field)) {
+        $user_data = get_session('user_data');
+        if (!empty($user_data) && !empty($user_data[$field])) {
+            return $user_data[$field];
+        }
+        return $default_value;
+    } else {
+        return get_session('user_data');
+    }
+}
+
+function sanitize_request_value($value)
+{
+    return is_string($value) ? strip_tags($value) : $value;
+}
+
+function sanitize_request_array($values)
+{
+    if (!is_array($values)) {
+        return $values;
+    }
+    foreach ($values as $key => $value) {
+        $values[$key] = is_array($value) ? sanitize_request_array($value) : sanitize_request_value($value);
+    }
+    return $values;
 }
 
 function slugify($text)
 {
-	// replace non letter or digits by -
-	$text = preg_replace('~[^\pL\d]+~u', '-', $text);
+    // replace non letter or digits by -
+    $text = preg_replace('~[^\pL\d]+~u', '-', $text);
 
-	// transliterate
-	$text = iconv('utf-8', 'us-ascii//TRANSLIT', $text);
+    // transliterate
+    $text = iconv('utf-8', 'us-ascii//TRANSLIT', $text);
 
-	// remove unwanted characters
-	$text = preg_replace('~[^-\w]+~', '', $text);
+    // remove unwanted characters
+    $text = preg_replace('~[^-\w]+~', '', $text);
 
-	// trim
-	$text = trim($text, '-');
+    // trim
+    $text = trim($text, '-');
 
-	// remove duplicate -
-	$text = preg_replace('~-+~', '-', $text);
+    // remove duplicate -
+    $text = preg_replace('~-+~', '-', $text);
 
-	// lowercase
-	$text = strtolower($text);
-	return $text;
+    // lowercase
+    $text = strtolower($text);
+    return $text;
 }
 
 /**
@@ -54,63 +69,72 @@ function slugify($text)
  */
 function arr_to_csv($data)
 {
-	# Generate CSV data from array
-	$fh = fopen('php://temp', 'rw'); # don't create a file, attempt # to use memory instead
-	# write out the headers
-	fputcsv($fh, array_keys(current($data)));
-	# write out the data
-	foreach ($data as $row) {
-		fputcsv($fh, $row);
-	}
-	rewind($fh);
-	$csv = stream_get_contents($fh);
-	fclose($fh);
-	return $csv;
+    if (empty($data) || !is_array($data)) {
+        return '';
+    }
+    # Generate CSV data from array
+    $fh = fopen('php://temp', 'rw'); # don't create a file, attempt # to use memory instead
+    # write out the headers
+    fputcsv($fh, array_keys(current($data)));
+    # write out the data
+    foreach ($data as $row) {
+        foreach ($row as &$value) {
+            if (is_string($value) && preg_match('/^[\s]*[=+@\-]/', $value)) {
+                $value = "'" . $value;
+            }
+        }
+        unset($value);
+        fputcsv($fh, $row);
+    }
+    rewind($fh);
+    $csv = stream_get_contents($fh);
+    fclose($fh);
+    return $csv;
 }
 
 /**
  * Recursively implodes an array with optional key inclusion
- * 
+ *
  * Example of $include_keys output: key, value, key, value, key, value
- * 
+ *
  * @access  public
  * @param   array   $array         multi-dimensional array to recursively implode
- * @param   string  $glue          value that glues elements together	
+ * @param   string  $glue          value that glues elements together
  * @param   bool    $include_keys  include keys before their values
  * @param   bool    $trim_all      trim ALL whitespace from string
  * @return  string  imploded array
  */
 function recursive_implode(array $array, $glue = ',', $include_keys = false, $trim_all = false)
 {
-	$glued_string = '';
-	// Recursively iterates array and adds key/value to glued string
-	array_walk_recursive($array, function ($value, $key) use ($glue, $include_keys, &$glued_string) {
-		$include_keys and $glued_string .= $key . $glue;
-		$glued_string .= $value . $glue;
-	});
-	// Removes last $glue from string
-	strlen($glue) > 0 and $glued_string = substr($glued_string, 0, -strlen($glue));
-	// Trim ALL whitespace
-	$trim_all and $glued_string = preg_replace("/(\s)/ixsm", '', $glued_string);
-	return (string) $glued_string;
+    $glued_string = '';
+    // Recursively iterates array and adds key/value to glued string
+    array_walk_recursive($array, function ($value, $key) use ($glue, $include_keys, &$glued_string) {
+        $include_keys and ($glued_string .= $key . $glue);
+        $glued_string .= $value . $glue;
+    });
+    // Removes last $glue from string
+    strlen($glue) > 0 and ($glued_string = substr($glued_string, 0, -strlen($glue)));
+    // Trim ALL whitespace
+    $trim_all and ($glued_string = preg_replace('/(\s)/ixsm', '', $glued_string));
+    return (string) $glued_string;
 }
 
 /*
- * Sometimes REMOTE_ADDR does not returns the correct IP address of the user. 
+ * Sometimes REMOTE_ADDR does not returns the correct IP address of the user.
  * The reason behind this is to use Proxy. In that situation, use the following code to get real IP address of user in PHP.
-*/
+ */
 function get_user_ip()
 {
-	if (!empty($_SERVER['HTTP_CLIENT_IP'])) {
-		//ip from share internet
-		$ip = $_SERVER['HTTP_CLIENT_IP'];
-	} elseif (!empty($_SERVER['HTTP_X_FORWARDED_FOR'])) {
-		//ip pass from proxy
-		$ip = $_SERVER['HTTP_X_FORWARDED_FOR'];
-	} else {
-		$ip = $_SERVER['REMOTE_ADDR'];
-	}
-	return $ip;
+    if (!empty($_SERVER['HTTP_CLIENT_IP'])) {
+        //ip from share internet
+        $ip = $_SERVER['HTTP_CLIENT_IP'];
+    } elseif (!empty($_SERVER['HTTP_X_FORWARDED_FOR'])) {
+        //ip pass from proxy
+        $ip = $_SERVER['HTTP_X_FORWARDED_FOR'];
+    } else {
+        $ip = $_SERVER['REMOTE_ADDR'];
+    }
+    return $ip;
 }
 
 /**
@@ -120,7 +144,7 @@ function get_user_ip()
  */
 function request_method()
 {
-	return strtolower($_SERVER['REQUEST_METHOD']);
+    return strtolower($_SERVER['REQUEST_METHOD']);
 }
 
 /**
@@ -131,11 +155,8 @@ function request_method()
 
 function is_post_request()
 {
-	return (request_method() == 'post');
+    return request_method() == 'post';
 }
-
-
-
 
 /**
  * Dispatch Content in JSON Formart
@@ -147,30 +168,29 @@ function is_post_request()
 
 function render_json($data, $status = 'ok')
 {
-	header('Content-type: application/json; charset=utf-8');
-	echo json_encode($data);
-	exit;
+    header('Content-type: application/json; charset=utf-8');
+    echo json_encode($data);
+    exit();
 }
 
 function render_error($response = null, $code = 501)
 {
-	if (is_array($response)) {
-		$response = json_encode($response);
-	}
-	header("HTTP/1.1 $code $response", true, $code);
-	exit;
+    if (is_array($response)) {
+        $response = json_encode($response);
+    }
+    header("HTTP/1.1 $code $response", true, $code);
+    exit();
 }
 
 /**
- * encode data to json and convert special characters to unicode 
+ * encode data to json and convert special characters to unicode
  * for display in HTMl attribute
  * @return  string
  */
 function json_encode_quote($data)
 {
-	return json_encode($data, JSON_HEX_APOS | JSON_HEX_QUOT);
+    return json_encode($data, JSON_HEX_APOS | JSON_HEX_QUOT);
 }
-
 
 /**
  * Check if there is active User Logged In
@@ -178,79 +198,78 @@ function json_encode_quote($data)
  */
 function user_login_status()
 {
-	return (!empty(get_session('user_data')) ? true : false);
+    return !empty(get_session('user_data')) ? true : false;
 }
 
 /**
  * Convinient Function To Redirect to a url
- * @example redirect_to_page("https://phprad.com");  
+ * @example redirect_to_page("https://phprad.com");
  * @return  null
  */
 function redirect($url)
 {
-	header("location:$url");
+    header("location:$url");
 }
 
 /**
  * Convinient Function To Redirect to Another Page
- * @example redirect_to_page("users/view/".USER_ID);  
+ * @example redirect_to_page("users/view/".USER_ID);
  * @return  null
  */
 function redirect_to_page($path = null)
 {
-	header("location:" . app_route_url($path));
+    header('location:' . app_route_url($path));
 }
 
 /**
  * Convinient Function To Redirect to Page Action
- * @example redirect_to_action("index");  
+ * @example redirect_to_action("index");
  * @return  null
  */
 function redirect_to_action($action_name)
 {
-	$page = Router::$page_name;
-	header("location:" . app_route_url($page . "/" . $action_name));
+    $page = Router::$page_name;
+    header('location:' . app_route_url($page . '/' . $action_name));
 }
 
 /**
- * Set Image Src 
+ * Set Image Src
  * Convinient Function To Resize Image Via Url of the Image Src if the src is from the same origin then image can be resize
  * @example <img src="<?php echo set_img_src('uploads/images/89njdh4533.jpg',50,50); ?>" />
  * @return  string
  */
 function set_img_src($imgsrc, $width = null, $height = null, $returnindex = 0)
 {
-	if (!empty($imgsrc)) {
-		$arrsrc = explode(",", $imgsrc);
-		$src = $arrsrc[$returnindex];
-		$imgpath = "helpers/timthumb.php?src=$src";
-		$imgpath .= ($height != null ? "&h=$height" : null);
-		$imgpath .= ($width != null ? "&w=$width" : null);
-		return $imgpath;
-	}
-	return null;
+    if (!empty($imgsrc)) {
+        $arrsrc = explode(',', $imgsrc);
+        $src = $arrsrc[$returnindex];
+        $imgpath = "helpers/timthumb.php?src=$src";
+        $imgpath .= $height != null ? "&h=$height" : null;
+        $imgpath .= $width != null ? "&w=$width" : null;
+        return $imgpath;
+    }
+    return null;
 }
 
-
 /**
- * Set Application Session Variable 
+ * Set Application Session Variable
  * @return  object
  */
 function set_session($session_name, $session_value)
 {
-	clear_session($session_name);
-	$_SESSION[APP_ID . $session_name] = $session_value;
-	return $_SESSION[APP_ID . $session_name];
+    clear_session($session_name);
+    $_SESSION[APP_ID . $session_name] = $session_value;
+    return $_SESSION[APP_ID . $session_name];
 }
 
 /**
- * Update Session Value (if Session is an Array) 
+ * Update Session Value (if Session is an Array)
  * @return  object
  */
 function update_session($session_name, $field, $value)
 {
-	$_SESSION[APP_ID . $session_name][$field] = $value;
-	return $_SESSION[APP_ID . $session_name];
+    $_SESSION[APP_ID . $session_name][$field] = $value;
+    return $_SESSION[APP_ID . $session_name];
 }
 
 /**
@@ -259,9 +278,9 @@ function update_session($session_name, $field, $value)
  */
 function clear_session($session_name)
 {
-	$_SESSION[APP_ID . $session_name] = null;
-	unset($_SESSION[APP_ID . $session_name]);
-	return true;
+    $_SESSION[APP_ID . $session_name] = null;
+    unset($_SESSION[APP_ID . $session_name]);
+    return true;
 }
 
 /**
@@ -270,10 +289,10 @@ function clear_session($session_name)
  */
 function get_session($session_name)
 {
-	if (!empty($_SESSION[APP_ID . $session_name])) {
-		return $_SESSION[APP_ID . $session_name];
-	}
-	return null;
+    if (!empty($_SESSION[APP_ID . $session_name])) {
+        return $_SESSION[APP_ID . $session_name];
+    }
+    return null;
 }
 
 /**
@@ -282,10 +301,10 @@ function get_session($session_name)
  */
 function get_session_field($session_name, $field)
 {
-	if (isset($_SESSION[APP_ID . $session_name])) {
-		return $_SESSION[APP_ID . $session_name][$field];
-	}
-	return null;
+    if (isset($_SESSION[APP_ID . $session_name])) {
+        return $_SESSION[APP_ID . $session_name][$field];
+    }
+    return null;
 }
 
 /**
@@ -294,30 +313,29 @@ function get_session_field($session_name, $field)
  */
 function download_file($file_path, $savename = null, $showsavedialog = false)
 {
-	if (!empty($file_path)) {
+    if (!empty($file_path)) {
+        if ($showsavedialog == false) {
+            header('Content-Type: application/octet-stream');
+        }
 
-		if ($showsavedialog == false) {
-			header('Content-Type: application/octet-stream');
-		}
+        if (empty($savename)) {
+            $savename = basename($file_path);
+        }
 
-		if (empty($savename)) {
-			$savename = basename($file_path);
-		}
+        header('Content-Transfer-Encoding: binary');
+        header('Content-disposition: attachment; filename="' . $savename . '"');
+        header('Content-Description: File Transfer');
+        header('Expires: 0');
+        header('Cache-Control: must-revalidate');
+        header('Pragma: public');
 
-		header('Content-Transfer-Encoding: binary');
-		header('Content-disposition: attachment; filename="' . $savename . '"');
-		header('Content-Description: File Transfer');
-		header('Expires: 0');
-		header('Cache-Control: must-revalidate');
-		header('Pragma: public');
+        ob_clean();
+        flush();
+        readfile($file_path);
 
-		ob_clean();
-		flush();
-		readfile($file_path);
-
-		return true;
-	}
-	return false;
+        return true;
+    }
+    return false;
 }
 
 /**
@@ -327,41 +345,39 @@ function download_file($file_path, $savename = null, $showsavedialog = false)
  */
 function http_get($url)
 {
-	$ch = curl_init();
-	curl_setopt($ch, CURLOPT_URL, $url);
-	curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
-	//curl_setopt($ch,CURLOPT_HEADER, false); 
-	$output = curl_exec($ch);
-	curl_close($ch);
-	return $output;
+    $ch = curl_init();
+    curl_setopt($ch, CURLOPT_URL, $url);
+    curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
+    //curl_setopt($ch,CURLOPT_HEADER, false);
+    $output = curl_exec($ch);
+    curl_close($ch);
+    return $output;
 }
-
 
 /**
  * Retrieve Content of From external Url Using POST Request
  * @example echo http_post("http://phprad.com/system/phpcurlpost/");
  * @return string
  */
-function http_post($url, $params = array())
+function http_post($url, $params = [])
 {
-	$postData = '';
-	//create name value pairs seperated by &
-	foreach ($params as $k => $v) {
-		$postData .= $k . '=' . $v . '&';
-	}
-	$postData = rtrim($postData, '&');
-	$ch = curl_init();
-	curl_setopt($ch, CURLOPT_URL, $url);
-	curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
-	curl_setopt($ch, CURLOPT_HEADER, false);
-	curl_setopt($ch, CURLOPT_POST, count($postData));
-	curl_setopt($ch, CURLOPT_POSTFIELDS, $postData);
-	$output = curl_exec($ch);
+    $postData = '';
+    //create name value pairs seperated by &
+    foreach ($params as $k => $v) {
+        $postData .= $k . '=' . $v . '&';
+    }
+    $postData = rtrim($postData, '&');
+    $ch = curl_init();
+    curl_setopt($ch, CURLOPT_URL, $url);
+    curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
+    curl_setopt($ch, CURLOPT_HEADER, false);
+    curl_setopt($ch, CURLOPT_POST, count($postData));
+    curl_setopt($ch, CURLOPT_POSTFIELDS, $postData);
+    $output = curl_exec($ch);
 
-	curl_close($ch);
-	return $output;
+    curl_close($ch);
+    return $output;
 }
-
 
 /**
  * will return current DateTime in Mysql Default Date Time Format
@@ -369,7 +385,7 @@ function http_post($url, $params = array())
  */
 function datetime_now()
 {
-	return date("Y-m-d H:i:s");
+    return date('Y-m-d H:i:s');
 }
 
 /**
@@ -378,7 +394,7 @@ function datetime_now()
  */
 function time_now()
 {
-	return date("H:i:s");
+    return date('H:i:s');
 }
 
 /**
@@ -387,21 +403,20 @@ function time_now()
  */
 function date_now()
 {
-	return date("Y-m-d");
+    return date('Y-m-d');
 }
 
 /**
- * will return 
+ * will return
  * @return  string
  */
 function format_date($date_str, $format = 'Y-m-d H:i:s')
 {
-	if (!empty($date_str)) {
-		return date($format, strtotime($date_str));
-	}
-	return date($format);
+    if (!empty($date_str)) {
+        return date($format, strtotime($date_str));
+    }
+    return date($format);
 }
-
 
 /**
  * Parse Date Or Timestamp Object into Relative Time (e.g. 2 days Ago, 2 days from now)
@@ -409,50 +424,48 @@ function format_date($date_str, $format = 'Y-m-d H:i:s')
  */
 function relative_date($date)
 {
-	if (empty($date)) {
-		return "No date provided";
-	}
+    if (empty($date)) {
+        return 'No date provided';
+    }
 
-	$periods         = array("sec", "min", "hour", "day", "week", "month", "year", "decade");
-	$lengths         = array("60", "60", "24", "7", "4.35", "12", "10");
+    $periods = ['sec', 'min', 'hour', 'day', 'week', 'month', 'year', 'decade'];
+    $lengths = ['60', '60', '24', '7', '4.35', '12', '10'];
 
-	$now             = time();
+    $now = time();
 
-	//check if supplied Date is in unix date form
-	if (is_numeric($date)) {
-		$unix_date        = $date;
-	} else {
-		$unix_date         = strtotime($date);
-	}
+    //check if supplied Date is in unix date form
+    if (is_numeric($date)) {
+        $unix_date = $date;
+    } else {
+        $unix_date = strtotime($date);
+    }
 
+    // check validity of date
+    if (empty($unix_date)) {
+        return 'Bad date';
+    }
 
-	// check validity of date
-	if (empty($unix_date)) {
-		return "Bad date";
-	}
+    // is it future date or past date
+    if ($now > $unix_date) {
+        $difference = $now - $unix_date;
+        $tense = 'ago';
+    } else {
+        $difference = $unix_date - $now;
+        $tense = 'from now';
+    }
 
-	// is it future date or past date
-	if ($now > $unix_date) {
-		$difference     = $now - $unix_date;
-		$tense         = "ago";
-	} else {
-		$difference     = $unix_date - $now;
-		$tense         = "from now";
-	}
+    for ($j = 0; $difference >= $lengths[$j] && $j < count($lengths) - 1; $j++) {
+        $difference /= $lengths[$j];
+    }
 
-	for ($j = 0; $difference >= $lengths[$j] && $j < count($lengths) - 1; $j++) {
-		$difference /= $lengths[$j];
-	}
+    $difference = round($difference);
 
-	$difference = round($difference);
+    if ($difference != 1) {
+        $periods[$j] .= 's';
+    }
 
-	if ($difference != 1) {
-		$periods[$j] .= "s";
-	}
-
-	return "$difference $periods[$j] {$tense}";
+    return "$difference $periods[$j] {$tense}";
 }
-
 
 /**
  * Parse Date Or Timestamp Object into Human Readable Date (e.g. 26th of March 2016)
@@ -460,19 +473,19 @@ function relative_date($date)
  */
 function human_date($date)
 {
-	if (empty($date)) {
-		return "Null date";
-	}
-	if (is_numeric($date)) {
-		$unix_date        = $date;
-	} else {
-		$unix_date         = strtotime($date);
-	}
-	// check validity of date
-	if (empty($unix_date)) {
-		return "Bad date";
-	}
-	return date("jS F, Y", $unix_date);
+    if (empty($date)) {
+        return 'Null date';
+    }
+    if (is_numeric($date)) {
+        $unix_date = $date;
+    } else {
+        $unix_date = strtotime($date);
+    }
+    // check validity of date
+    if (empty($unix_date)) {
+        return 'Bad date';
+    }
+    return date('jS F, Y', $unix_date);
 }
 
 /**
@@ -481,19 +494,19 @@ function human_date($date)
  */
 function human_time($date)
 {
-	if (empty($date)) {
-		return "Null date";
-	}
-	if (is_numeric($date)) {
-		$unix_date        = $date;
-	} else {
-		$unix_date         = strtotime($date);
-	}
-	// check validity of date
-	if (empty($unix_date)) {
-		return "Bad date";
-	}
-	return date("h:i:s", $unix_date);
+    if (empty($date)) {
+        return 'Null date';
+    }
+    if (is_numeric($date)) {
+        $unix_date = $date;
+    } else {
+        $unix_date = strtotime($date);
+    }
+    // check validity of date
+    if (empty($unix_date)) {
+        return 'Bad date';
+    }
+    return date('h:i:s', $unix_date);
 }
 
 /**
@@ -502,30 +515,30 @@ function human_time($date)
  */
 function human_datetime($date)
 {
-	if (empty($date)) {
-		return "Null date";
-	}
-	if (is_numeric($date)) {
-		$unix_date = $date;
-	} else {
-		$unix_date = strtotime($date);
-	}
-	// check validity of date
-	if (empty($unix_date)) {
-		return "Bad date";
-	}
-	return date("jS F, Y h:i", $unix_date);
+    if (empty($date)) {
+        return 'Null date';
+    }
+    if (is_numeric($date)) {
+        $unix_date = $date;
+    } else {
+        $unix_date = strtotime($date);
+    }
+    // check validity of date
+    if (empty($unix_date)) {
+        return 'Bad date';
+    }
+    return date('jS F, Y h:i', $unix_date);
 }
 
 if (!function_exists('str_contains')) {
-	/**
-	 * Returns true if $needle is a substring of $haystack.
-	 * @return bool
-	 */
-	function str_contains($haystack, $needle)
-	{
-		return $needle === '' || strpos($haystack, $needle) !== false;
-	}
+    /**
+     * Returns true if $needle is a substring of $haystack.
+     * @return bool
+     */
+    function str_contains($haystack, $needle)
+    {
+        return $needle === '' || strpos($haystack, $needle) !== false;
+    }
 }
 /**
  * Approximate to nearest decimal points
@@ -533,7 +546,7 @@ if (!function_exists('str_contains')) {
  */
 function approximate($val, $decimal_points = 2)
 {
-	return number_format($val, $decimal_points);
+    return number_format($val, $decimal_points);
 }
 
 /**
@@ -542,8 +555,8 @@ function approximate($val, $decimal_points = 2)
  */
 function to_currency($val, $lang = 'en-US')
 {
-	$f = new NumberFormatter($lang, \NumberFormatter::CURRENCY);
-	return $f->format($val);
+    $f = new NumberFormatter($lang, \NumberFormatter::CURRENCY);
+    return $f->format($val);
 }
 
 /**
@@ -552,8 +565,8 @@ function to_currency($val, $lang = 'en-US')
  */
 function to_number($val, $lang = 'en')
 {
-	$f = new NumberFormatter($lang, NumberFormatter::SPELLOUT);
-	return $f->format($val);
+    $f = new NumberFormatter($lang, NumberFormatter::SPELLOUT);
+    return $f->format($val);
 }
 
 /**
@@ -562,22 +575,21 @@ function to_number($val, $lang = 'en')
  */
 function str_truncate($string, $length = 50, $ellipse = '...')
 {
-	if (strlen($string) > $length) {
-		$string = substr($string, 0, $length) . $ellipse;
-	}
-	return $string;
+    if (strlen($string) > $length) {
+        $string = substr($string, 0, $length) . $ellipse;
+    }
+    return $string;
 }
 
 /**
  * Convert Number to words
  * @return  string
  */
-function number_to_words($val, $lang = "en")
+function number_to_words($val, $lang = 'en')
 {
-	$f = new NumberFormatter($lang, NumberFormatter::SPELLOUT);
-	return $f->format($val);
+    $f = new NumberFormatter($lang, NumberFormatter::SPELLOUT);
+    return $f->format($val);
 }
-
 
 /**
  * Set Cookie Value With Number of Days Before Expiring
@@ -585,8 +597,14 @@ function number_to_words($val, $lang = "en")
  */
 function set_cookie($name, $value, $days = 30)
 {
-	$expiretime = time() + (86400 * $days);
-	setcookie(APP_ID . $name, $value, $expiretime, "/");
+    $expiretime = time() + 86400 * $days;
+    setcookie(APP_ID . $name, $value, [
+        'expires' => $expiretime,
+        'path' => '/',
+        'secure' => !empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off',
+        'httponly' => true,
+        'samesite' => 'Lax'
+    ]);
 }
 
 /**
@@ -595,10 +613,10 @@ function set_cookie($name, $value, $days = 30)
  */
 function get_cookie($name)
 {
-	if (!empty($_COOKIE[APP_ID . $name])) {
-		return $_COOKIE[APP_ID . $name];
-	}
-	return null;
+    if (!empty($_COOKIE[APP_ID . $name])) {
+        return $_COOKIE[APP_ID . $name];
+    }
+    return null;
 }
 
 /**
@@ -607,29 +625,37 @@ function get_cookie($name)
  */
 function clear_cookie($name)
 {
-	setcookie(APP_ID . $name, "", time() - 3600, "/");
-	return true;
+    setcookie(APP_ID . $name, '', [
+        'expires' => time() - 3600,
+        'path' => '/',
+        'secure' => !empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off',
+        'httponly' => true,
+        'samesite' => 'Lax'
+    ]);
+    return true;
 }
 function array_change_key_name($array, $newkey, $oldkey)
 {
-	foreach ($array as $key => $value) {
-		if (is_array($value)) {
-			$array[$key] = array_change_key_name($value, $newkey, $oldkey);
-		} else {
-			$array[$newkey] =  $array[$oldkey];
-		}
-	}
-	unset($array[$oldkey]);
-	return $array;
+    foreach ($array as $key => $value) {
+        if (is_array($value)) {
+            $array[$key] = array_change_key_name($value, $newkey, $oldkey);
+        } else {
+            $array[$newkey] = $array[$oldkey];
+        }
+    }
+    unset($array[$oldkey]);
+    return $array;
 }
 /**
  * Generate a random string and characters from set of supplied data context
  * @return  string
  */
-function random_chars($limit = 12, $context = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz1234567890!@#$%^&*_+-=')
-{
-	$l = ($limit <= strlen($context) ? $limit : strlen($context));
-	return substr(str_shuffle($context), 0, $l);
+function random_chars(
+    $limit = 12,
+    $context = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz1234567890!@#$%^&*_+-='
+) {
+    $l = $limit <= strlen($context) ? $limit : strlen($context);
+    return substr(str_shuffle($context), 0, $l);
 }
 
 /**
@@ -638,8 +664,8 @@ function random_chars($limit = 12, $context = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefg
  */
 function random_str($limit = 12, $context = 'abcdefghijklmnopqrstuvwxyz1234567890')
 {
-	$l = ($limit <= strlen($context) ? $limit : strlen($context));
-	return substr(str_shuffle($context), 0, $l);
+    $l = $limit <= strlen($context) ? $limit : strlen($context);
+    return substr(str_shuffle($context), 0, $l);
 }
 
 /**
@@ -648,38 +674,36 @@ function random_str($limit = 12, $context = 'abcdefghijklmnopqrstuvwxyz123456789
  */
 function random_num($limit = 10, $context = '1234567890')
 {
-	$l = ($limit <= strlen($context) ? $limit : strlen($context));
-	return substr(str_shuffle($context), 0, $l);
+    $l = $limit <= strlen($context) ? $limit : strlen($context);
+    return substr(str_shuffle($context), 0, $l);
 }
 
-
-
 /**
- * Generate a Random color String 
+ * Generate a Random color String
  * @return  string
  */
 function random_color($alpha = 1)
 {
-	$red = rand(0, 255);
-	$green = rand(0, 255);
-	$blue = rand(0, 255);
-	return "rgba($red,$blue,$green,$alpha)";
+    $red = rand(0, 255);
+    $green = rand(0, 255);
+    $blue = rand(0, 255);
+    return "rgba($red,$blue,$green,$alpha)";
 }
 
 /**
- * Generate a strong hash value String 
+ * Generate a strong hash value String
  * @return  string
  */
 function hash_value($text)
 {
-	$saltText = APP_ID;
-	return md5($text . $saltText);
+    $saltText = APP_ID;
+    return md5($text . $saltText);
 }
 
 //xss mitigation functions
 function xssafe($data, $encoding = 'UTF-8')
 {
-	return htmlspecialchars($data, ENT_QUOTES | ENT_HTML401, $encoding);
+    return htmlspecialchars($data, ENT_QUOTES | ENT_HTML401, $encoding);
 }
 
 /**
@@ -688,7 +712,7 @@ function xssafe($data, $encoding = 'UTF-8')
  */
 function xecho($data)
 {
-	echo xssafe($data);
+    echo xssafe($data);
 }
 
 /**
@@ -699,16 +723,16 @@ function xecho($data)
  */
 function get_value($fieldname, $default = null)
 {
-	$get =  filter_input_array(INPUT_GET, FILTER_SANITIZE_STRING);
-	if (!empty($get[$fieldname])) {
-		$val = $get[$fieldname];
-		if (is_array($val)) {
-			return implode(', ', $val);
-		} else {
-			return $val;
-		}
-	}
-	return $default;
+    $get = sanitize_request_array($_GET);
+    if (!empty($get[$fieldname])) {
+        $val = $get[$fieldname];
+        if (is_array($val)) {
+            return implode(', ', $val);
+        } else {
+            return $val;
+        }
+    }
+    return $default;
 }
 
 /**
@@ -718,26 +742,25 @@ function get_value($fieldname, $default = null)
  */
 function unset_get_value($arr_qs, $page_path = null)
 {
-	$get =  filter_input_array(INPUT_GET, FILTER_SANITIZE_STRING);
-	unset($get['request_uri']);
-	if (is_array($arr_qs)) {
-		foreach ($arr_qs as $key) {
-			unset($get[$key]);
-		}
-	} else {
-		unset($get[$arr_qs]);
-	}
-	$qs = null;
-	if(!empty($get)){
-		$qs = http_build_query($get);
-	}
-	
-	if(!empty($page_path)){
-		return $page_path . (!empty($qs) ? "?$qs" : null);
-	}
-	else{
-		return Router::$page_url . (!empty($qs) ? "?$qs" : null);
-	}
+    $get = sanitize_request_array($_GET);
+    unset($get['request_uri']);
+    if (is_array($arr_qs)) {
+        foreach ($arr_qs as $key) {
+            unset($get[$key]);
+        }
+    } else {
+        unset($get[$arr_qs]);
+    }
+    $qs = null;
+    if (!empty($get)) {
+        $qs = http_build_query($get);
+    }
+
+    if (!empty($page_path)) {
+        return $page_path . (!empty($qs) ? "?$qs" : null);
+    } else {
+        return Router::$page_url . (!empty($qs) ? "?$qs" : null);
+    }
 }
 
 /**
@@ -747,12 +770,12 @@ function unset_get_value($arr_qs, $page_path = null)
  */
 function get_form_field_value($field, $default_value = null)
 {
-	$post =  filter_input_array(INPUT_POST, FILTER_SANITIZE_STRING);
-	if (!empty($post[$field])) {
-		return $post[$field];
-	} else {
-		return $default_value;
-	}
+    $post = sanitize_request_array($_POST);
+    if (!empty($post[$field])) {
+        return $post[$field];
+    } else {
+        return $default_value;
+    }
 }
 
 /**
@@ -762,20 +785,20 @@ function get_form_field_value($field, $default_value = null)
  */
 function get_form_field_checked($field, $value)
 {
-	$post =  filter_input_array(INPUT_POST, FILTER_SANITIZE_STRING);
-	if (!empty($post[$field]) && $post[$field] == $value) {
-		return "checked";
-	}
-	return null;
+    $post = sanitize_request_array($_POST);
+    if (!empty($post[$field]) && $post[$field] == $value) {
+        return 'checked';
+    }
+    return null;
 }
 
 function is_active_link($field, $value)
 {
-	$get =  filter_input_array(INPUT_GET, FILTER_SANITIZE_STRING);
-	if (!empty($get[$field]) && $get[$field] == $value) {
-		return "active";
-	}
-	return null;
+    $get = sanitize_request_array($_GET);
+    if (!empty($get[$field]) && $get[$field] == $value) {
+        return 'active';
+    }
+    return null;
 }
 
 /**
@@ -784,12 +807,12 @@ function is_active_link($field, $value)
  */
 function set_url($path = null)
 {
-	//check if is a valid url 
-	if (filter_var($path, FILTER_VALIDATE_URL) !== FALSE) {
-		return  $path;
-	} else {
-		return SITE_ADDR . $path;
-	}
+    //check if is a valid url
+    if (filter_var($path, FILTER_VALIDATE_URL) !== false) {
+        return $path;
+    } else {
+        return SITE_ADDR . $path;
+    }
 }
 
 /**
@@ -798,12 +821,12 @@ function set_url($path = null)
  */
 function get_dir_file_count($dirpath)
 {
-	$filecount = 0;
-	$files = glob($dirpath . "*");
-	if ($files) {
-		$filecount = count($files);
-	}
-	return $filecount;
+    $filecount = 0;
+    $files = glob($dirpath . '*');
+    if ($files) {
+        $filecount = count($files);
+    }
+    return $filecount;
 }
 
 /**
@@ -812,76 +835,79 @@ function get_dir_file_count($dirpath)
  */
 function make_readable($string = '')
 {
-	if (!empty($string)) {
-		$string = preg_replace("/[^a-zA-Z0-9]/", ' ', $string);
-		$string = trim($string);
-		$string = ucwords($string);
-		$string = preg_replace('/\s+/', ' ', $string);
-	}
-	return $string;
+    if (!empty($string)) {
+        $string = preg_replace('/[^a-zA-Z0-9]/', ' ', $string);
+        $string = trim($string);
+        $string = ucwords($string);
+        $string = preg_replace('/\s+/', ' ', $string);
+    }
+    return $string;
 }
 
 /**
  * Print Out Full Address of a Link
  * @return null
  */
-function print_link($link = "")
+function print_link($link = '')
 {
-	//check if is a valid Link
-	if (filter_var($link, FILTER_VALIDATE_URL) !== FALSE) {
-		echo $link;
-	} elseif(stripos($link, "tel:") === 0){ //check if link is telephone link
-		echo  $link;
-	}
-	else{ //link must be a path.
-		echo app_route_url($link);
-	}
+    $link = is_string($link) || is_numeric($link) ? (string) $link : '';
+    if (preg_match('/[\r\n]/', $link)) {
+        $link = '';
+    }
+    if (preg_match('~^(mailto:|tel:)~i', $link) && !preg_match('/[\r\n]/', $link)) {
+        echo xssafe($link);
+    } elseif (preg_match('~^https?://~i', $link) && filter_var($link, FILTER_VALIDATE_URL) !== false) {
+        echo xssafe($link);
+    } else {
+        //link must be a path.
+        echo xssafe(app_route_url($link));
+    }
 }
 
-function app_route_url($link = "")
+function app_route_url($link = '')
 {
-	$link = (string) $link;
-	if (
-		filter_var($link, FILTER_VALIDATE_URL) !== false ||
-		stripos($link, "tel:") === 0 ||
-		stripos($link, "mailto:") === 0
-	) {
-		return $link;
-	}
+    $link = (string) $link;
+    if (
+        filter_var($link, FILTER_VALIDATE_URL) !== false ||
+        stripos($link, 'tel:') === 0 ||
+        stripos($link, 'mailto:') === 0
+    ) {
+        return $link;
+    }
 
-	$parts = parse_url($link);
-	if ($parts === false) {
-		return SITE_ADDR;
-	}
+    $parts = parse_url($link);
+    if ($parts === false) {
+        return SITE_ADDR;
+    }
 
-	$path = isset($parts['path']) ? ltrim($parts['path'], "/") : "";
-	if ($path === "") {
-		return SITE_ADDR . $link;
-	}
+    $path = isset($parts['path']) ? ltrim($parts['path'], '/') : '';
+    if ($path === '') {
+        return SITE_ADDR . $link;
+    }
 
-	$is_static_path = preg_match("~^(assets|uploads)(/|$)~i", $path);
-	if ($is_static_path) {
-		$url = SITE_ADDR . $path;
-		if (!empty($parts['query'])) {
-			$url .= "?" . $parts['query'];
-		}
-		if (!empty($parts['fragment'])) {
-			$url .= "#" . $parts['fragment'];
-		}
-		return $url;
-	}
+    $is_static_path = preg_match("~^(assets|uploads)(/|$)~i", $path);
+    if ($is_static_path) {
+        $url = SITE_ADDR . $path;
+        if (!empty($parts['query'])) {
+            $url .= '?' . $parts['query'];
+        }
+        if (!empty($parts['fragment'])) {
+            $url .= '#' . $parts['fragment'];
+        }
+        return $url;
+    }
 
-	// Route application links through index.php so they work without server rewrite rules.
-	$query = array();
-	if (!empty($parts['query'])) {
-		parse_str($parts['query'], $query);
-	}
-	$query['request_uri'] = $path;
-	$url = SITE_ADDR . "index.php?" . http_build_query($query);
-	if (!empty($parts['fragment'])) {
-		$url .= "#" . $parts['fragment'];
-	}
-	return $url;
+    // Route application links through index.php so they work without server rewrite rules.
+    $query = [];
+    if (!empty($parts['query'])) {
+        parse_str($parts['query'], $query);
+    }
+    $query['request_uri'] = $path;
+    $url = SITE_ADDR . 'index.php?' . http_build_query($query);
+    if (!empty($parts['fragment'])) {
+        $url .= '#' . $parts['fragment'];
+    }
+    return $url;
 }
 /**
  * Print out language translation of the default language
@@ -889,13 +915,13 @@ function app_route_url($link = "")
  */
 function print_lang($name)
 {
-	global $lang;
-	$phrase = $lang->get_phrase($name);
-	if (!empty($phrase)) {
-		echo $phrase;
-	} else {
-		echo $name;
-	}
+    global $lang;
+    $phrase = $lang->get_phrase($name);
+    if (!empty($phrase)) {
+        echo $phrase;
+    } else {
+        echo $name;
+    }
 }
 
 /**
@@ -904,14 +930,13 @@ function print_lang($name)
  */
 function get_lang($name)
 {
-	global $lang;
-	$phrase = $lang->get_phrase($name);
-	if (!empty($phrase)) {
-		return $phrase;
-	}
-	return $name;
+    global $lang;
+    $phrase = $lang->get_phrase($name);
+    if (!empty($phrase)) {
+        return $phrase;
+    }
+    return $name;
 }
-
 
 /**
  * Get The Current Url Address of The Application Server
@@ -920,11 +945,11 @@ function get_lang($name)
  */
 function get_url()
 {
-	$url  = isset($_SERVER['HTTPS']) && 'on' === $_SERVER['HTTPS'] ? 'https' : 'http';
-	$url .= '://' . $_SERVER['SERVER_NAME'];
-	$url .= in_array($_SERVER['SERVER_PORT'], array('80', '443')) ? '' : ':' . $_SERVER['SERVER_PORT'];
-	$url .= $_SERVER['REQUEST_URI'];
-	return $url;
+    $url = isset($_SERVER['HTTPS']) && 'on' === $_SERVER['HTTPS'] ? 'https' : 'http';
+    $url .= '://' . $_SERVER['SERVER_NAME'];
+    $url .= in_array($_SERVER['SERVER_PORT'], ['80', '443']) ? '' : ':' . $_SERVER['SERVER_PORT'];
+    $url .= $_SERVER['REQUEST_URI'];
+    return $url;
 }
 
 /**
@@ -933,19 +958,19 @@ function get_url()
  * @param $pagepath String
  * @return  string
  */
-function set_page_link($pagepath = null, $newqs = array())
+function set_page_link($pagepath = null, $newqs = [])
 {
-	$get =  filter_input_array(INPUT_GET, FILTER_SANITIZE_STRING);
-	unset($get['request_uri']);
-	$allget = array_merge($get, $newqs);
-	$qs = null;
-	if(!empty($allget)){
-		$qs = http_build_query($allget);
-	}
-	if (empty($pagepath)) {
-		return Router::$page_url . (!empty($qs) ? "?$qs" : null);
-	}
-	return "$pagepath"  . (!empty($qs) ? "?$qs" : null);
+    $get = sanitize_request_array($_GET);
+    unset($get['request_uri']);
+    $allget = array_merge($get, $newqs);
+    $qs = null;
+    if (!empty($allget)) {
+        $qs = http_build_query($allget);
+    }
+    if (empty($pagepath)) {
+        return Router::$page_url . (!empty($qs) ? "?$qs" : null);
+    }
+    return "$pagepath" . (!empty($qs) ? "?$qs" : null);
 }
 
 /**
@@ -954,19 +979,19 @@ function set_page_link($pagepath = null, $newqs = array())
  * @param $replace String
  * @return  string
  */
-function set_current_page_link($newqs = array(), $replace = false)
+function set_current_page_link($newqs = [], $replace = false)
 {
-	$allqet = $newqs;
-	if ($replace == false) {
-		$get =  filter_input_array(INPUT_GET, FILTER_SANITIZE_STRING);
-		unset($get['request_uri']);
-		$allqet = array_merge($get, $newqs);
-	}
-	$qs = null;
-	if(!empty($allqet)){
-		$qs = http_build_query($allqet);
-	}
-	return Router::$page_url . (!empty($qs) ? "?$qs" : null);
+    $allqet = $newqs;
+    if ($replace == false) {
+        $get = sanitize_request_array($_GET);
+        unset($get['request_uri']);
+        $allqet = array_merge($get, $newqs);
+    }
+    $qs = null;
+    if (!empty($allqet)) {
+        $qs = http_build_query($allqet);
+    }
+    return Router::$page_url . (!empty($qs) ? "?$qs" : null);
 }
 
 /**
@@ -975,41 +1000,49 @@ function set_current_page_link($newqs = array(), $replace = false)
  */
 function get_current_url()
 {
-	$get =  filter_input_array(INPUT_GET, FILTER_SANITIZE_STRING);
-	unset($get['request_uri']);
-	$qs = null;
-	if(!empty($get)){
-		$qs = http_build_query($get);
-	}
-	return Router::$page_url . (!empty($qs) ? "?$qs" : null);
+    $get = sanitize_request_array($_GET);
+    unset($get['request_uri']);
+    $qs = null;
+    if (!empty($get)) {
+        $qs = http_build_query($get);
+    }
+    return Router::$page_url . (!empty($qs) ? "?$qs" : null);
 }
 
-
 /**
- * Set Msg that Will be Display to User in a Session. 
+ * Set Msg that Will be Display to User in a Session.
  * Can Be Displayed on Any View.
  * @return  object
  */
-function set_flash_msg($msg, $type = "success", $dismissable = true, $showduration = 5000)
+function set_flash_msg($msg, $type = 'success', $dismissable = true, $showduration = 5000)
 {
-	if ($msg !== '') {
-		$class = null;
-		$closeBtn = null;
-		if ($type != 'custom') {
-			$class = "alert alert-$type";
-			if ($dismissable == true) {
-				$class .= " alert-dismissable";
-				$closeBtn = '<button type="button" class="close" data-dismiss="alert">&times;</button>';
-			}
-		}
+    if ($msg !== '') {
+        $class = null;
+        $closeBtn = null;
+        if ($type != 'custom') {
+            $class = "alert alert-$type";
+            if ($dismissable == true) {
+                $class .= ' alert-dismissable';
+                $closeBtn = '<button type="button" class="close" data-dismiss="alert">&times;</button>';
+            }
+        }
 
-		$msg = '<div data-show-duration="' . $showduration . '" id="flashmsgholder" class="' . $class . ' animated bounce">
-						' . $closeBtn . '
-						' . $msg . '
+        $msg =
+            '<div data-show-duration="' .
+            $showduration .
+            '" id="flashmsgholder" class="' .
+            $class .
+            ' animated bounce">
+						' .
+            $closeBtn .
+            '
+						' .
+            $msg .
+            '
 				</div>';
 
-		set_session("MsgFlash", $msg);
-	}
+        set_session('MsgFlash', $msg);
+    }
 }
 
 /**
@@ -1019,11 +1052,11 @@ function set_flash_msg($msg, $type = "success", $dismissable = true, $showdurati
  */
 function show_flash_msg()
 {
-	$f = get_session("MsgFlash");
-	if (!empty($f)) {
-		echo $f;
-		clear_session("MsgFlash");
-	}
+    $f = get_session('MsgFlash');
+    if (!empty($f)) {
+        echo $f;
+        clear_session('MsgFlash');
+    }
 }
 
 /**
@@ -1033,10 +1066,13 @@ function show_flash_msg()
  */
 function is_mobile()
 {
-	return preg_match("/(android|avantgo|blackberry|bolt|boost|cricket|docomo|fone|hiptop|mini|mobi|palm|phone|pie|tablet|up\.browser|up\.link|webos|wos)/i", $_SERVER["HTTP_USER_AGENT"]);
+    return preg_match(
+        '/(android|avantgo|blackberry|bolt|boost|cricket|docomo|fone|hiptop|mini|mobi|palm|phone|pie|tablet|up\.browser|up\.link|webos|wos)/i',
+        $_SERVER['HTTP_USER_AGENT']
+    );
 }
 
 function is_ajax()
 {
-	return isset($_SERVER['HTTP_X_REQUESTED_WITH']) && $_SERVER['HTTP_X_REQUESTED_WITH'] === 'XMLHttpRequest';
+    return isset($_SERVER['HTTP_X_REQUESTED_WITH']) && $_SERVER['HTTP_X_REQUESTED_WITH'] === 'XMLHttpRequest';
 }

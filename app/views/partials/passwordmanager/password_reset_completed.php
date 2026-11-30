@@ -10,14 +10,10 @@
 				<hr />
 			</div>
 			<br />
-			<a href="<?php print_link(""); ?>" class="btn btn-info">Click here to login</a>
-			<?php 
-				if(DEVELOPMENT_MODE){ 
-			?>
+			<a href="<?php print_link(''); ?>" class="btn btn-info">Click here to login</a>
+			<?php if (DEVELOPMENT_MODE) { ?>
 				<div class="text-muted">To edit the email template, browse to :- <i>app/view/partials/passwordmanager/password_reset_completed.php</i></div>
-			<?php 
-				} 
-			?>
+			<?php } ?>
 		</div>
 	</div>
 </div>

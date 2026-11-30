@@ -1,16 +1,16 @@
 <?php
-$comp_model = new SharedController;
-$page_element_id = "add-page-" . random_str();
+$comp_model = new SharedController();
+$page_element_id = 'add-page-' . random_str();
 $current_page = $this->set_current_page_link();
 $csrf_token = Csrf::$token;
 $show_header = $this->show_header;
 $view_title = $this->view_title;
 $redirect_to = $this->redirect_to;
 ?>
-<section class="page" id="<?php echo $page_element_id; ?>" data-page-type="add"  data-display-type="" data-page-url="<?php print_link($current_page); ?>">
-    <?php
-    if( $show_header == true ){
-    ?>
+<section class="page" id="<?php echo $page_element_id; ?>" data-page-type="add"  data-display-type="" data-page-url="<?php print_link(
+    $current_page
+); ?>">
+    <?php if ($show_header == true) { ?>
     <div  class="bg-light p-3 mb-3">
         <div class="container">
             <div class="row ">
@@ -19,16 +19,16 @@ $redirect_to = $this->redirect_to;
             </div>
         </div>
     </div>
-    <?php
-    }
-    ?>
+    <?php } ?>
     <div  class="">
         <div class="container">
             <div class="row ">
                 <div class="col-md-7 comp-grid">
-                    <?php $this :: display_page_errors(); ?>
+                    <?php $this::display_page_errors(); ?>
                     <div  class="bg-light p-3 animated fadeIn page-content">
-                        <form id="transaksi_detail-add-form"  novalidate role="form" enctype="multipart/form-data" class="form multi-form page-form" action="<?php print_link("transaksi_detail/add?csrf_token=$csrf_token") ?>" method="post" >
+                        <form id="transaksi_detail-add-form"  novalidate role="form" enctype="multipart/form-data" class="form multi-form page-form" action="<?php print_link(
+                            "transaksi_detail/add?csrf_token=$csrf_token"
+                        ); ?>" method="post" >
                             <div>
                                 <table class="table table-striped table-sm" data-maxrow="10" data-minrow="1">
                                     <thead>
@@ -39,27 +39,34 @@ $redirect_to = $this->redirect_to;
                                         </tr>
                                     </thead>
                                     <tbody>
-                                        <?php 
-                                        for( $row = 1; $row <= 1; $row++ ){
-                                        ?>
+                                        <?php for ($row = 1; $row <= 1; $row++) { ?>
                                         <tr class="input-row">
                                             <td>
                                                 <div id="ctrl-id_barang-row<?php echo $row; ?>-holder" class="">
-                                                    <select required=""  id="ctrl-id_barang-row<?php echo $row; ?>" name="row<?php echo $row ?>[id_barang]"  placeholder="Select a value ..."    class="custom-select" >
+                                                    <select required=""  id="ctrl-id_barang-row<?php echo $row; ?>" name="row<?php echo $row; ?>[id_barang]"  placeholder="Select a value ..."    class="custom-select" >
                                                         <option value="">Select a value ...</option>
-                                                        <?php 
-                                                        $id_barang_options = $comp_model -> transaksi_detail_id_barang_option_list();
-                                                        if(!empty($id_barang_options)){
-                                                        foreach($id_barang_options as $option){
-                                                        $value = (!empty($option['value']) ? $option['value'] : null);
-                                                        $label = (!empty($option['label']) ? $option['label'] : $value);
-                                                        $selected = $this->set_field_selected('id_barang',$value, "");
-                                                        ?>
+                                                        <?php
+                                                        $id_barang_options = $comp_model->transaksi_detail_id_barang_option_list();
+                                                        if (!empty($id_barang_options)) {
+                                                            foreach ($id_barang_options as $option) {
+
+                                                                $value = !empty($option['value'])
+                                                                    ? $option['value']
+                                                                    : null;
+                                                                $label = !empty($option['label'])
+                                                                    ? $option['label']
+                                                                    : $value;
+                                                                $selected = $this->set_field_selected(
+                                                                    'id_barang',
+                                                                    $value,
+                                                                    ''
+                                                                );
+                                                                ?>
                                                         <option <?php echo $selected; ?> value="<?php echo $value; ?>">
                                                             <?php echo $label; ?>
                                                         </option>
                                                         <?php
-                                                        }
+                                                            }
                                                         }
                                                         ?>
                                                     </select>
@@ -67,22 +74,24 @@ $redirect_to = $this->redirect_to;
                                             </td>
                                             <td>
                                                 <div id="ctrl-jumlah-row<?php echo $row; ?>-holder" class="">
-                                                    <input id="ctrl-jumlah-row<?php echo $row; ?>"  value="<?php  echo $this->set_field_value('jumlah',"", $row); ?>" type="number" placeholder="Enter Jumlah" step="1"  required="" name="row<?php echo $row ?>[jumlah]"  class="form-control " />
+                                                    <input id="ctrl-jumlah-row<?php echo $row; ?>"  value="<?php echo $this->set_field_value(
+    'jumlah',
+    '',
+    $row
+); ?>" type="number" placeholder="Enter Jumlah" step="1"  required="" name="row<?php echo $row; ?>[jumlah]"  class="form-control " />
                                                     </div>
                                                 </td>
                                                 <th class="text-center">
                                                     <button type="button" class="close btn-remove-table-row">&times;</button>
                                                 </th>
                                             </tr>
-                                            <?php 
-                                            }
-                                            ?>
+                                            <?php } ?>
                                         </tbody>
                                         <tfoot>
                                             <tr>
                                                 <th colspan="100" class="text-right">
-                                                    <?php $template_id = "table-row-" . random_str(); ?>
-                                                    <button type="button" data-template="#<?php echo $template_id ?>" class="btn btn-sm btn-light btn-add-table-row"><i class="fa fa-plus"></i></button>
+                                                    <?php $template_id = 'table-row-' . random_str(); ?>
+                                                    <button type="button" data-template="#<?php echo $template_id; ?>" class="btn btn-sm btn-light btn-add-table-row"><i class="fa fa-plus"></i></button>
                                                 </th>
                                             </tr>
                                         </tfoot>
@@ -97,26 +106,27 @@ $redirect_to = $this->redirect_to;
                                 </div>
                             </form>
                             <!--[table row template]-->
-                            <template id="<?php echo $template_id ?>">
+                            <template id="<?php echo $template_id; ?>">
                                 <tr class="input-row">
                                     <?php $row = 1; ?>
                                     <td>
                                         <div id="ctrl-id_barang-row<?php echo $row; ?>-holder" class="">
-                                            <select required=""  id="ctrl-id_barang-row<?php echo $row; ?>" name="row<?php echo $row ?>[id_barang]"  placeholder="Select a value ..."    class="custom-select" >
+                                            <select required=""  id="ctrl-id_barang-row<?php echo $row; ?>" name="row<?php echo $row; ?>[id_barang]"  placeholder="Select a value ..."    class="custom-select" >
                                                 <option value="">Select a value ...</option>
-                                                <?php 
-                                                $id_barang_options = $comp_model -> transaksi_detail_id_barang_option_list();
-                                                if(!empty($id_barang_options)){
-                                                foreach($id_barang_options as $option){
-                                                $value = (!empty($option['value']) ? $option['value'] : null);
-                                                $label = (!empty($option['label']) ? $option['label'] : $value);
-                                                $selected = $this->set_field_selected('id_barang',$value, "");
-                                                ?>
+                                                <?php
+                                                $id_barang_options = $comp_model->transaksi_detail_id_barang_option_list();
+                                                if (!empty($id_barang_options)) {
+                                                    foreach ($id_barang_options as $option) {
+
+                                                        $value = !empty($option['value']) ? $option['value'] : null;
+                                                        $label = !empty($option['label']) ? $option['label'] : $value;
+                                                        $selected = $this->set_field_selected('id_barang', $value, '');
+                                                        ?>
                                                 <option <?php echo $selected; ?> value="<?php echo $value; ?>">
                                                     <?php echo $label; ?>
                                                 </option>
                                                 <?php
-                                                }
+                                                    }
                                                 }
                                                 ?>
                                             </select>
@@ -124,7 +134,11 @@ $redirect_to = $this->redirect_to;
                                     </td>
                                     <td>
                                         <div id="ctrl-jumlah-row<?php echo $row; ?>-holder" class="">
-                                            <input id="ctrl-jumlah-row<?php echo $row; ?>"  value="<?php  echo $this->set_field_value('jumlah',"", $row); ?>" type="number" placeholder="Enter Jumlah" step="1"  required="" name="row<?php echo $row ?>[jumlah]"  class="form-control " />
+                                            <input id="ctrl-jumlah-row<?php echo $row; ?>"  value="<?php echo $this->set_field_value(
+    'jumlah',
+    '',
+    $row
+); ?>" type="number" placeholder="Enter Jumlah" step="1"  required="" name="row<?php echo $row; ?>[jumlah]"  class="form-control " />
                                             </div>
                                         </td>
                                         <th class="text-center">

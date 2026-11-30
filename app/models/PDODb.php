@@ -1164,7 +1164,7 @@ class PDODb
     public function insertMulti($tableName, array $multiInsertData, array $dataKeys = null)
     {
         // only auto-commit our inserts, if no transaction is currently running
-        $autoCommit = (isset($this->_transaction_in_progress) ? !$this->_transaction_in_progress : true);
+        $autoCommit = !$this->transaction;
         $ids = array();
 
         if($autoCommit) {

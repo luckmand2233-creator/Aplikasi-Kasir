@@ -1,16 +1,16 @@
 <?php
-$comp_model = new SharedController;
-$page_element_id = "add-page-" . random_str();
+$comp_model = new SharedController();
+$page_element_id = 'add-page-' . random_str();
 $current_page = $this->set_current_page_link();
 $csrf_token = Csrf::$token;
 $show_header = $this->show_header;
 $view_title = $this->view_title;
 $redirect_to = $this->redirect_to;
 ?>
-<section class="page" id="<?php echo $page_element_id; ?>" data-page-type="add"  data-display-type="" data-page-url="<?php print_link($current_page); ?>">
-    <?php
-    if( $show_header == true ){
-    ?>
+<section class="page" id="<?php echo $page_element_id; ?>" data-page-type="add"  data-display-type="" data-page-url="<?php print_link(
+    $current_page
+); ?>">
+    <?php if ($show_header == true) { ?>
     <div  class="bg-light p-3 mb-3">
         <div class="container">
             <div class="row ">
@@ -20,23 +20,25 @@ $redirect_to = $this->redirect_to;
                 <div class="col-sm-6 comp-grid">
                     <div class="">
                         <div class="text-center">
-                            Already have an account?  <a class="btn btn-primary" href="<?php print_link('') ?>"> Login</a>
+                            Already have an account?  <a class="btn btn-primary" href="<?php print_link(
+                                ''
+                            ); ?>"> Login</a>
                         </div>
                     </div>
                 </div>
             </div>
         </div>
     </div>
-    <?php
-    }
-    ?>
+    <?php } ?>
     <div  class="">
         <div class="container">
             <div class="row ">
                 <div class="col-md-7 comp-grid">
-                    <?php $this :: display_page_errors(); ?>
+                    <?php $this::display_page_errors(); ?>
                     <div  class="bg-light p-3 animated fadeIn page-content">
-                        <form id="user-userregister-form" role="form" novalidate enctype="multipart/form-data" class="form page-form form-horizontal needs-validation" action="<?php print_link("index/register?csrf_token=$csrf_token") ?>" method="post">
+                        <form id="user-userregister-form" role="form" novalidate enctype="multipart/form-data" class="form page-form form-horizontal needs-validation" action="<?php print_link(
+                            "index/register?csrf_token=$csrf_token"
+                        ); ?>" method="post">
                             <!--[main-form-start]-->
                             <div>
                                 <div class="form-group ">
@@ -46,7 +48,10 @@ $redirect_to = $this->redirect_to;
                                         </div>
                                         <div class="col-sm-8">
                                             <div class="">
-                                                <input id="ctrl-nama"  value="<?php  echo $this->set_field_value('nama',""); ?>" type="text" placeholder="Enter Nama"  required="" name="nama"  data-url="api/json/user_nama_value_exist/" data-loading-msg="Checking availability ..." data-available-msg="Available" data-unavailable-msg="Not available" class="form-control  ctrl-check-duplicate" />
+                                                <input id="ctrl-nama"  value="<?php echo $this->set_field_value(
+                                                    'nama',
+                                                    ''
+                                                ); ?>" type="text" placeholder="Enter Nama"  required="" name="nama"  data-url="api/json/user_nama_value_exist/" data-loading-msg="Checking availability ..." data-available-msg="Available" data-unavailable-msg="Not available" class="form-control  ctrl-check-duplicate" />
                                                     <div class="check-status"></div> 
                                                 </div>
                                             </div>
@@ -59,37 +64,11 @@ $redirect_to = $this->redirect_to;
                                             </div>
                                             <div class="col-sm-8">
                                                 <div class="">
-                                                    <input id="ctrl-email"  value="<?php  echo $this->set_field_value('email',""); ?>" type="email" placeholder="Enter Email"  required="" name="email"  data-url="api/json/user_email_value_exist/" data-loading-msg="Checking availability ..." data-available-msg="Available" data-unavailable-msg="Not available" class="form-control  ctrl-check-duplicate" />
+                                                    <input id="ctrl-email"  value="<?php echo $this->set_field_value(
+                                                        'email',
+                                                        ''
+                                                    ); ?>" type="email" placeholder="Enter Email"  required="" name="email"  data-url="api/json/user_email_value_exist/" data-loading-msg="Checking availability ..." data-available-msg="Available" data-unavailable-msg="Not available" class="form-control  ctrl-check-duplicate" />
                                                         <div class="check-status"></div> 
-                                                    </div>
-                                                </div>
-                                            </div>
-                                        </div>
-                                        <div class="form-group ">
-                                            <div class="row">
-                                                <div class="col-sm-4">
-                                                    <label class="control-label" for="role">Role <span class="text-danger">*</span></label>
-                                                </div>
-                                                <div class="col-sm-8">
-                                                    <div class="">
-                                                        <select required=""  id="ctrl-role" name="role"  placeholder="Select a value ..."    class="custom-select" >
-                                                            <option value="">Select a value ...</option>
-                                                            <?php
-                                                            $role_options = Menu :: $role;
-                                                            if(!empty($role_options)){
-                                                            foreach($role_options as $option){
-                                                            $value = $option['value'];
-                                                            $label = $option['label'];
-                                                            $selected = $this->set_field_selected('role', $value, "");
-                                                            ?>
-                                                            <option <?php echo $selected ?> value="<?php echo $value ?>">
-                                                                <?php echo $label ?>
-                                                            </option>                                   
-                                                            <?php
-                                                            }
-                                                            }
-                                                            ?>
-                                                        </select>
                                                     </div>
                                                 </div>
                                             </div>
@@ -101,7 +80,7 @@ $redirect_to = $this->redirect_to;
                                                 </div>
                                                 <div class="col-sm-8">
                                                     <div class="input-group">
-                                                        <input id="ctrl-password"  value="<?php  echo $this->set_field_value('password',""); ?>" type="password" placeholder="Enter Password"  required="" name="password"  class="form-control  password password-strength" />
+                                                        <input id="ctrl-password"  type="password" placeholder="Enter Password"  required="" name="password"  class="form-control  password password-strength" />
                                                             <div class="input-group-append cursor-pointer btn-toggle-password">
                                                                 <span class="input-group-text"><i class="fa fa-eye"></i></span>
                                                             </div>
@@ -149,4 +128,4 @@ $redirect_to = $this->redirect_to;
                     </div>
                 </div>
             </section>
-            
+

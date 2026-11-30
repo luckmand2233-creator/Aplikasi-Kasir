@@ -7,10 +7,10 @@
                 <div>
                     <h4><i class="fa fa-key"></i> User Login</h4>
                     <hr />
-                    <?php 
-                    $this :: display_page_errors(); 
-                    ?>
-                    <form name="loginForm" action="<?php print_link('index/login/?csrf_token=' . Csrf::$token); ?>" class="needs-validation form page-form" method="post">
+                    <?php $this::display_page_errors(); ?>
+                    <form name="loginForm" action="<?php print_link(
+                        'index/login/?csrf_token=' . Csrf::$token
+                    ); ?>" class="needs-validation form page-form" method="post">
                         <div class="input-group form-group">
                             <input placeholder="Username Or Email" name="username"  required="required" class="form-control" type="text"  />
                             <div class="input-group-append">
@@ -35,7 +35,9 @@
                             </div>
                             
                             <div class="col-6">
-                                <a href="<?php print_link('passwordmanager') ?>" class="text-danger"> Reset Password?</a>
+                                <a href="<?php print_link(
+                                    'passwordmanager'
+                                ); ?>" class="text-danger"> Reset Password?</a>
                             </div>
                             
                         </div>
@@ -51,7 +53,9 @@
                         <hr />
                         
                         <div class="text-center">
-                            Don't Have an Account? <a href="<?php print_link("index/register") ?>" class="btn btn-success">Register
+                            Don't Have an Account? <a href="<?php print_link(
+                                'index/register'
+                            ); ?>" class="btn btn-success">Register
                             <i class="fa fa-user"></i></a>
                         </div>
                         

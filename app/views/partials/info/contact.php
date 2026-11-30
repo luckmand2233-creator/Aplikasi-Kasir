@@ -9,7 +9,7 @@
 					<?php $this::display_page_errors(); ?>
 					<h4>Share Info With Us Via Email</h4>
 					<hr />
-					<form method="post" action="<?php print_link("info/contact"); ?>">
+					<form method="post" action="<?php print_link('info/contact'); ?>">
 						<div class="form-group">
 							<input type="text" class="form-control" required id="name" name="name" placeholder="Enter Your name *">
 						</div>
@@ -51,18 +51,14 @@
 
 					<p>
 						<b class="chead"><span class="material-icons">email</span> Email</b><br />
-						<a href="#" class="editContent">support@<?php echo SITE_NAME ?>.com</a>
+						<a href="#" class="editContent">support@<?php echo SITE_NAME; ?>.com</a>
 					</p>
 				</div>
 			</div>
 		</div>
 	</div>
-	<?php
-	if (DEVELOPMENT_MODE) {
-	?>
+	<?php if (DEVELOPMENT_MODE) { ?>
 		<small class="text-muted">To edit this file, browse to :- <i>app/view/partials/info/contact.php</i></small>
-	<?php
-	}
-	?>
+	<?php } ?>
 
 </div>

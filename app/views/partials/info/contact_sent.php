@@ -6,12 +6,8 @@
 			<p class="text-muted">We Will Get Back to You Soon.</p>
 		</div>
 	</div>
-	<?php
-	if (DEVELOPMENT_MODE) {
-	?>
+	<?php if (DEVELOPMENT_MODE) { ?>
 		<small class="text-muted">To edit this file, browse to :- <i>app/view/partials/info/contact_sent.php</i></small>
-	<?php
-	}
-	?>
+	<?php } ?>
 
 </div>

@@ -254,7 +254,7 @@
 		<table class="table table-sm">
 			<tr>
 				<th align="left" valign="middle" width="60">
-					<img width="50" height="50" src="<?php print_link(SITE_LOGO) ?>" />
+					<img width="50" height="50" src="<?php print_link(SITE_LOGO); ?>" />
 				</th>
 				<th align="left" valign="middle">
 					<h3 class="company-name"><?php echo SITE_NAME; ?></h3>
@@ -263,8 +263,8 @@
 				<th align="right" valign="middle">
 					<div class="company-info">
 						<div>Phone: <span class="sub-title">+2335400000000</span></div>
-						<div>Email: <span class="sub-title">info@<?php echo SITE_NAME ?></span></div>
-						<div>Web: <span class="sub-title"><?php echo SITE_ADDR ?></span></div>
+						<div>Email: <span class="sub-title">info@<?php echo SITE_NAME; ?></span></div>
+						<div>Web: <span class="sub-title"><?php echo SITE_ADDR; ?></span></div>
 					</div>
 					
 				</th>
@@ -274,36 +274,30 @@
 
 	<div id="report-title"><?php echo $this->report_title; ?></div>
 	<div id="report-body">
-		<?php
-		$this->render_body();
-		?>
+		<?php $this->render_body(); ?>
 	</div>
 	<div id="report-footer">
 		<table class="table table-sm">
 			<tr>
 				<td align="left" valign="middle" width="30">
-					<img width="30" height="30" src="<?php print_link(SITE_LOGO) ?>" />
+					<img width="30" height="30" src="<?php print_link(SITE_LOGO); ?>" />
 				</td>
 				<td align="left" valign="middle">
 					Footer content goes here.
 				</td>
 				<td align="right" valign="middle">
-					<?php echo  human_datetime(time()); ?>
+					<?php echo human_datetime(time()); ?>
 				</td>
 			</tr>
 		</table>
 	</div>
 
 
-	<?php 
-		if($this->force_print){
-			?>
+	<?php if ($this->force_print) { ?>
 			<script>
 				window.print();
 			</script>
-			<?php
-		}
-	?>
+			<?php } ?>
 </body>
 
 </html>

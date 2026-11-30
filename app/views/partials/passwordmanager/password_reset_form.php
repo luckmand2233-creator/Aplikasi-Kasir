@@ -6,9 +6,7 @@
 			<?php $page_link = $this->set_current_page_link(); ?>
 			<form method="post" action="<?php print_link($page_link); ?>">
 				<?php Html::csrf_token(); ?>
-				<?php 
-					$this :: display_page_errors();			
-				?>
+				<?php $this::display_page_errors(); ?>
 				<div class="form-group">
 					<label>New Password</label>
 					<input placeholder="Your New Password" required value="" class="form-control default" name="password" id="txtpass" type="password" />
