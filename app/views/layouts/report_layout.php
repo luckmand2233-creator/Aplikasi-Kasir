@@ -254,7 +254,7 @@
 		<table class="table table-sm">
 			<tr>
 				<th align="left" valign="middle" width="60">
-					<img width="50" height="50" src="<?php print_link("assets/images/logo.png") ?>" />
+					<img width="50" height="50" src="<?php print_link(SITE_LOGO) ?>" />
 				</th>
 				<th align="left" valign="middle">
 					<h3 class="company-name"><?php echo SITE_NAME; ?></h3>
@@ -282,7 +282,7 @@
 		<table class="table table-sm">
 			<tr>
 				<td align="left" valign="middle" width="30">
-					<img width="30" height="30" src="<?php print_link("assets/images/logo.png") ?>" />
+					<img width="30" height="30" src="<?php print_link(SITE_LOGO) ?>" />
 				</td>
 				<td align="left" valign="middle">
 					Footer content goes here.
