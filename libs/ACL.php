@@ -13,6 +13,10 @@ class ACL
      */
     public static $role_pages = [
         'karyawan' => [
+            'kategori' => ['list'],
+            'log_stok' => ['list'],
+            'rekap_penjualan' => ['list'],
+            'role_permissions' => ['list'],
             'roles' => ['list', 'view'],
             'barang' => ['list', 'view', 'add', 'edit', 'editfield', 'delete', 'import_data'],
             'pelanggan' => ['list', 'view', 'add', 'edit', 'editfield', 'delete', 'import_data'],
@@ -33,8 +37,16 @@ class ACL
         ],
 
         'operasional' => [
+            'kategori' => ['list'],
+            'log_stok' => ['list'],
+            'rekap_penjualan' => ['list'],
+            'role_permissions' => ['list'],
             'roles' => ['list', 'view'],
-            'barang' => ['list', 'view', 'add', 'edit', 'editfield', 'delete', 'import_data']
+            'barang' => ['list', 'view', 'add', 'edit', 'editfield', 'delete', 'import_data'],
+            'pelanggan' => ['list', 'view'],
+            'transaksi' => ['list', 'view'],
+            'transaksi_detail' => ['list', 'view'],
+            'user' => ['list', 'view']
         ]
     ];
 
