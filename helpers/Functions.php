@@ -517,13 +517,15 @@ function human_datetime($date)
 	return date("jS F, Y h:i", $unix_date);
 }
 
-/**
- * returns true if $needle is a substring of $haystack
- * @return  bool
- */
-function str_contains($needle, $haystack)
-{
-	return strpos($haystack, $needle) !== false;
+if (!function_exists('str_contains')) {
+	/**
+	 * Returns true if $needle is a substring of $haystack.
+	 * @return bool
+	 */
+	function str_contains($haystack, $needle)
+	{
+		return $needle === '' || strpos($haystack, $needle) !== false;
+	}
 }
 /**
  * Approximate to nearest decimal points
