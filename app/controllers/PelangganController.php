@@ -36,13 +36,10 @@ class PelangganController extends SecureController
             //template to use when ajax search
             $this->view->search_template = 'pelanggan/search.php';
         }
-        if (!empty($request->orderby)) {
-            $orderby = $request->orderby;
-            $ordertype = !empty($request->ordertype) ? $request->ordertype : ORDER_TYPE;
-            $db->orderBy($orderby, $ordertype);
-        } else {
-            $db->orderBy('pelanggan.id_pelanggan', ORDER_TYPE);
-        }
+        $this->apply_list_order([
+            'id_pelanggan' => 'pelanggan.id_pelanggan',
+            'nama_pelanggan' => 'pelanggan.nama_pelanggan'
+        ], 'pelanggan.id_pelanggan');
         if ($fieldname && in_array($fieldname, ['id_pelanggan', 'nama_pelanggan'], true)) {
             $db->where($fieldname, $fieldvalue); //filter by a single field name
         }

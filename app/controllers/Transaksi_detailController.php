@@ -56,13 +56,12 @@ class Transaksi_detailController extends SecureController
             $this->view->search_template = 'transaksi_detail/search.php';
         }
         $db->join('barang', 'transaksi_detail.id_barang = barang.id_barang', 'INNER');
-        if (!empty($request->orderby)) {
-            $orderby = $request->orderby;
-            $ordertype = !empty($request->ordertype) ? $request->ordertype : ORDER_TYPE;
-            $db->orderBy($orderby, $ordertype);
-        } else {
-            $db->orderBy('transaksi_detail.id_detail', ORDER_TYPE);
-        }
+        $this->apply_list_order([
+            'id_detail' => 'transaksi_detail.id_detail',
+            'id_barang' => 'transaksi_detail.id_barang',
+            'jumlah' => 'transaksi_detail.jumlah',
+            'harga_satuan' => 'transaksi_detail.harga_satuan'
+        ], 'transaksi_detail.id_detail');
         if ($fieldname && in_array($fieldname, ['id_detail', 'id_transaksi', 'id_barang', 'jumlah'], true)) {
             $db->where($fieldname, $fieldvalue); //filter by a single field name
         }

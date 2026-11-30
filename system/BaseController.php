@@ -214,14 +214,44 @@ class BaseController
     function get_pagination($page_count = MAX_RECORD_COUNT)
     {
         $request = $this->request;
-        $limit_count = !empty($request->limit_count) ? $request->limit_count : $page_count;
-        $limit_start = !empty($request->limit_start) ? $request->limit_start : 1;
-        $limit_start = ($limit_start - 1) * $limit_count;
+        $requested_count = isset($request->limit_count) && is_scalar($request->limit_count)
+            ? (string) $request->limit_count
+            : '';
+        $requested_start = isset($request->limit_start) && is_scalar($request->limit_start)
+            ? (string) $request->limit_start
+            : '';
+        $limit_count = ctype_digit($requested_count)
+            ? max(1, min(200, (int) $requested_count))
+            : max(1, min(200, (int) $page_count));
+        $page_number = ctype_digit($requested_start) ? max(1, (int) $requested_start) : 1;
+        // Avoid pathological offsets from manually edited URLs.
+        $max_offset = 1000000;
+        $page_offset = min($page_number - 1, intdiv($max_offset, $limit_count));
+        $limit_start = $page_offset * $limit_count;
 
         //pass the pagination to view
         $this->view->limit_count = $limit_count;
         $this->view->limit_start = $limit_start;
         return [$limit_start, $limit_count];
+    }
+
+    /**
+     * Apply URL sorting only when the requested column is in the page allowlist.
+     */
+    function apply_list_order($allowed_fields, $default_field)
+    {
+        $request = $this->request;
+        $field = isset($request->orderby) && is_string($request->orderby) &&
+            array_key_exists($request->orderby, $allowed_fields)
+                ? $allowed_fields[$request->orderby]
+                : $default_field;
+        $direction = isset($request->ordertype) && is_string($request->ordertype)
+            ? strtoupper($request->ordertype)
+            : ORDER_TYPE;
+        if (!in_array($direction, ['ASC', 'DESC'], true)) {
+            $direction = ORDER_TYPE;
+        }
+        $this->GetModel()->orderBy($field, $direction);
     }
 
     /**

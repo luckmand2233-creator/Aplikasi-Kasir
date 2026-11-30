@@ -37,13 +37,11 @@ class BarangController extends SecureController
             //template to use when ajax search
             $this->view->search_template = 'barang/search.php';
         }
-        if (!empty($request->orderby)) {
-            $orderby = $request->orderby;
-            $ordertype = !empty($request->ordertype) ? $request->ordertype : ORDER_TYPE;
-            $db->orderBy($orderby, $ordertype);
-        } else {
-            $db->orderBy('barang.id_barang', ORDER_TYPE);
-        }
+        $this->apply_list_order([
+            'id_barang' => 'barang.id_barang',
+            'nama_barang' => 'barang.nama_barang',
+            'harga_barang' => 'barang.harga_barang'
+        ], 'barang.id_barang');
         if ($fieldname && in_array($fieldname, ['id_barang', 'nama_barang', 'harga_barang'], true)) {
             $db->where($fieldname, $fieldvalue); //filter by a single field name
         }

@@ -38,13 +38,12 @@ class UserController extends SecureController
             //template to use when ajax search
             $this->view->search_template = 'user/search.php';
         }
-        if (!empty($request->orderby)) {
-            $orderby = $request->orderby;
-            $ordertype = !empty($request->ordertype) ? $request->ordertype : ORDER_TYPE;
-            $db->orderBy($orderby, $ordertype);
-        } else {
-            $db->orderBy('user.id_user', ORDER_TYPE);
-        }
+        $this->apply_list_order([
+            'id_user' => 'user.id_user',
+            'nama' => 'user.nama',
+            'email' => 'user.email',
+            'role' => 'user.role'
+        ], 'user.id_user');
         if ($fieldname && in_array($fieldname, ['id_user', 'nama', 'email', 'role'], true)) {
             $db->where($fieldname, $fieldvalue); //filter by a single field name
         }
