@@ -33,7 +33,7 @@ class Menu
         ],
 
         [
-            'path' => 'barang',
+            'path' => 'produk',
             'label' => 'Produk',
             'icon' => ''
         ],

@@ -1,8 +1,5 @@
 <?php $records = isset($this->view_data->records) ? $this->view_data->records : []; ?>
 <section class="page">
-    <div class="bg-light p-3 mb-3">
-        <div class="container-fluid"><h4 class="record-title mb-0">Role Permissions</h4></div>
-    </div>
     <div class="container-fluid">
         <div class="table-responsive">
             <table class="table table-striped table-sm">

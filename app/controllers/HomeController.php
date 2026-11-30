@@ -18,7 +18,7 @@ class HomeController extends SecureController
             [
                 'label' => 'Barang',
                 'count' => (int) $db->getValue('barang', 'COUNT(*)'),
-                'url' => 'barang',
+                'url' => 'produk',
                 'icon' => 'fa-cube'
             ]
         ];
