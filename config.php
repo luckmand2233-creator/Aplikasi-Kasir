@@ -107,12 +107,48 @@ define('DEFAULT_EMAIL', '');
 define('DEFAULT_EMAIL_ACCOUNT_NAME', '');
 
 // Database Configuration Settings
-define('DB_HOST', getenv('KASIR_DB_HOST') !== false ? getenv('KASIR_DB_HOST') : 'localhost');
-define('DB_USERNAME', getenv('KASIR_DB_USERNAME') !== false ? getenv('KASIR_DB_USERNAME') : 'root'); // local development fallback; configure a least-privilege account in production
-define('DB_PASSWORD', getenv('KASIR_DB_PASSWORD') !== false ? getenv('KASIR_DB_PASSWORD') : '');
-define('DB_NAME', getenv('KASIR_DB_NAME') !== false ? getenv('KASIR_DB_NAME') : 'db_toko_gerabah');
+$database_url_parts = [];
+$database_url = getenv('DATABASE_URL');
+if (is_string($database_url) && $database_url !== '') {
+    $parsed_database_url = parse_url($database_url);
+    if (is_array($parsed_database_url) && strtolower($parsed_database_url['scheme'] ?? '') === 'mysql') {
+        $database_url_parts = $parsed_database_url;
+    }
+}
+
+$database_host = getenv('KASIR_DB_HOST');
+$database_username = getenv('KASIR_DB_USERNAME');
+$database_password = getenv('KASIR_DB_PASSWORD');
+$database_name = getenv('KASIR_DB_NAME');
+$database_port = getenv('KASIR_DB_PORT');
+
+define(
+    'DB_HOST',
+    $database_host !== false && $database_host !== ''
+        ? $database_host
+        : ($database_url_parts['host'] ?? 'localhost')
+);
+define(
+    'DB_USERNAME',
+    $database_username !== false && $database_username !== ''
+        ? $database_username
+        : (isset($database_url_parts['user']) ? rawurldecode($database_url_parts['user']) : 'root')
+); // local development fallback; configure a least-privilege account in production
+define(
+    'DB_PASSWORD',
+    $database_password !== false ? $database_password : (isset($database_url_parts['pass']) ? rawurldecode($database_url_parts['pass']) : '')
+);
+define(
+    'DB_NAME',
+    $database_name !== false && $database_name !== ''
+        ? $database_name
+        : (isset($database_url_parts['path']) ? rawurldecode(ltrim($database_url_parts['path'], '/')) : 'db_toko_gerabah')
+);
 define('DB_TYPE', 'mysql');
-define('DB_PORT', getenv('KASIR_DB_PORT') !== false ? getenv('KASIR_DB_PORT') : '');
+define(
+    'DB_PORT',
+    $database_port !== false && $database_port !== '' ? $database_port : ($database_url_parts['port'] ?? '')
+);
 define('DB_CHARSET', 'utf8mb4');
 
 define('MAX_RECORD_COUNT', 20); //Default Max Records to Retrieve  per Page
