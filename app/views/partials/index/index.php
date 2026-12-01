@@ -31,6 +31,14 @@
                                             <span class="input-group-text"><i class="form-control-feedback fa fa-user"></i></span>
                                         </div>
                                     </div>
+                                    <div class="form-group">
+                                        <label for="home-login-as">Masuk sebagai</label>
+                                        <select id="home-login-as" name="login_as" class="form-control" required>
+                                            <option value="">Pilih role</option>
+                                            <option value="admin" <?php echo $this->set_field_value('login_as', '') === 'admin' ? 'selected' : ''; ?>>Admin</option>
+                                            <option value="pelanggan" <?php echo $this->set_field_value('login_as', '') === 'pelanggan' ? 'selected' : ''; ?>>Pelanggan</option>
+                                        </select>
+                                    </div>
                                     <div class="input-group form-group">
                                         <input  placeholder="Password" required="required" v-model="user.password" name="password" class="form-control " type="password" />
                                         <div class="input-group-append">
