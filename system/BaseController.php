@@ -375,7 +375,7 @@ class BaseController
      */
     function set_page_error($page_error = null)
     {
-        if (!empty($this->db->getLastError())) {
+        if ($this->db instanceof PDODb && !empty($this->db->getLastError())) {
             $this->view->page_error[] = $this->db->getLastError();
         }
 
