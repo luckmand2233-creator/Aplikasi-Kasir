@@ -25,7 +25,7 @@
                 </div>
             <?php } ?>
         </div>
-        <?php if (!empty($stats) && (int) $stats[0]['count'] === 0) { ?>
+        <?php if (!empty($stats) && (int) $stats[0]['count'] === 0 && ACL::is_allowed('barang/add')) { ?>
             <div class="alert alert-info" role="status">
                 Belum ada barang. Tambahkan barang pertama agar stok toko mulai tercatat.
                 <a class="alert-link ml-1" href="<?php print_link('barang/add'); ?>">Tambah barang</a>
