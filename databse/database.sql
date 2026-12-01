@@ -4,8 +4,9 @@ CREATE DATABASE IF NOT EXISTS `db_toko_gerabah`
 
 USE `db_toko_gerabah`;
 
--- Buat akun pertama melalui halaman registrasi (role Operasional), lalu
--- promosikan akun pemilik secara manual: UPDATE user SET role='Karyawan' WHERE email='email-pemilik';
+-- Pendaftaran publik membuat akun Pelanggan. Untuk akun admin pertama,
+-- buat akun melalui registrasi lalu promosikan secara manual:
+-- UPDATE user SET role='Karyawan' WHERE email='email-pemilik';
 
 CREATE TABLE IF NOT EXISTS `user` (
     `id_user` INT UNSIGNED NOT NULL AUTO_INCREMENT,

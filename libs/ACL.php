@@ -49,6 +49,12 @@ class ACL
             'transaksi' => ['list', 'view', 'add'],
             'transaksi_detail' => ['list', 'view'],
             'user' => ['list', 'view']
+        ],
+
+        // Pelanggan hanya dapat melihat katalog produk. Semua operasi
+        // pelanggan, transaksi, stok, dan akun lain tetap tertutup.
+        'pelanggan' => [
+            'produk' => ['list', 'view']
         ]
     ];
 
@@ -99,6 +105,11 @@ class ACL
 
             $user_data = get_session('user_data');
             $user_role = strtolower(!empty($user_data['role']) ? $user_data['role'] : USER_ROLE);
+            // Admin adalah nama role yang dipilih di halaman login; haknya
+            // mengikuti role staf yang sudah digunakan aplikasi.
+            if ($user_role === 'admin') {
+                $user_role = 'karyawan';
+            }
             if (array_key_exists($user_role, $rp)) {
                 $action = !empty($arr_path[1]) ? $arr_path[1] : 'list';
                 if ($action == 'index') {

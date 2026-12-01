@@ -23,7 +23,7 @@ class IndexController extends BaseController
             $this->render_view('index/index.php');
         }
     }
-    private function login_user($username, $password_text, $rememberme = false)
+    private function login_user($username, $password_text, $rememberme = false, $login_as = null)
     {
         $db = $this->GetModel();
         $username = sanitize_request_value($username);
@@ -36,6 +36,13 @@ class IndexController extends BaseController
             $password_hash = $user['password'];
             $this->modeldata['password'] = $password_hash; //update the modeldata with the password hash
             if (password_verify($password_text, $password_hash)) {
+                $stored_role = strtolower(trim((string) ($user['role'] ?? '')));
+                $role_matches = $login_as === 'pelanggan'
+                    ? $stored_role === 'pelanggan'
+                    : ($login_as === 'admin' && in_array($stored_role, ['admin', 'karyawan', 'operasional'], true));
+                if (!$role_matches) {
+                    return $this->login_fail('Pilihan role tidak sesuai dengan akun ini.');
+                }
                 $user = array_intersect_key($user, array_flip(['id_user', 'nama', 'email', 'role']));
                 session_regenerate_id(true);
                 set_session('user_data', $user); // Set active user data in a sessions
@@ -89,12 +96,14 @@ class IndexController extends BaseController
             $modeldata = $this->modeldata = $formdata;
             $username = $modeldata['username'] ?? '';
             $password = $modeldata['password'] ?? '';
-            if (!is_string($username) || !is_string($password) || trim($username) === '' || $password === '') {
+            $login_as = $modeldata['login_as'] ?? '';
+            if (!is_string($username) || !is_string($password) || trim($username) === '' || $password === '' ||
+                !is_string($login_as) || !in_array($login_as, ['admin', 'pelanggan'], true)) {
                 return $this->login_fail('Username or password not correct');
             }
             $username = trim($username);
             $rememberme = !empty($modeldata['rememberme']) ? $modeldata['rememberme'] : false;
-            $this->login_user($username, $password, $rememberme);
+            $this->login_user($username, $password, $rememberme, $login_as);
         } else {
             $this->set_page_error('Invalid request');
             $this->render_view('index/login.php');
@@ -129,7 +138,9 @@ class IndexController extends BaseController
             ];
             $this->filter_vals = true; //set whether to remove empty fields
             $modeldata = $this->modeldata = $this->validate_form($postdata);
-            $modeldata['role'] = 'Operasional';
+            // Pendaftaran publik selalu menghasilkan akun pelanggan.
+            // Akun admin harus dibuat/promosikan melalui pengaturan tepercaya.
+            $modeldata['role'] = 'Pelanggan';
             $password_text = $modeldata['password'] ?? '';
             //update modeldata with the password hash
             $modeldata['password'] = $this->modeldata['password'] = password_hash($password_text, PASSWORD_DEFAULT);
@@ -148,7 +159,7 @@ class IndexController extends BaseController
             if ($this->validated()) {
                 $rec_id = $this->rec_id = $db->insert($tablename, $modeldata);
                 if ($rec_id) {
-                    $this->login_user($modeldata['email'], $password_text);
+                    $this->login_user($modeldata['email'], $password_text, false, 'pelanggan');
                     return;
                 } else {
                     $this->set_page_error();
