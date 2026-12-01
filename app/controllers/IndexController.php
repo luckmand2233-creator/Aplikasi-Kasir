@@ -120,12 +120,27 @@ class IndexController extends BaseController
             $request = $this->request;
             $db = $this->GetModel();
             $tablename = $this->tablename;
-            $fields = $this->fields = ['nama', 'email', 'password']; // public registration cannot assign roles
+            $fields = $this->fields = ['nama', 'email', 'password']; // role is validated separately below
             $postdata = $this->format_request_data($formdata);
             $cpassword = $postdata['confirm_password'] ?? '';
             $password = $postdata['password'] ?? '';
+            $requested_role = isset($formdata['role']) && is_string($formdata['role'])
+                ? strtolower(trim($formdata['role']))
+                : '';
+            $invite_code = isset($formdata['kode_karyawan']) && is_string($formdata['kode_karyawan'])
+                ? trim($formdata['kode_karyawan'])
+                : '';
             if ($cpassword != $password) {
                 $this->view->page_error[] = 'Your password confirmation is not consistent';
+            }
+            if (!in_array($requested_role, ['pelanggan', 'karyawan'], true)) {
+                $this->view->page_error[] = 'Silakan pilih role pendaftaran yang valid.';
+            } elseif ($requested_role === 'karyawan') {
+                $employee_invite_code = getenv('KASIR_KARYAWAN_INVITE_CODE');
+                if (!is_string($employee_invite_code) || $employee_invite_code === '' ||
+                    $invite_code === '' || !hash_equals($employee_invite_code, $invite_code)) {
+                    $this->view->page_error[] = 'Kode undangan Karyawan tidak valid.';
+                }
             }
             $this->rules_array = [
                 'nama' => 'required',
@@ -138,9 +153,7 @@ class IndexController extends BaseController
             ];
             $this->filter_vals = true; //set whether to remove empty fields
             $modeldata = $this->modeldata = $this->validate_form($postdata);
-            // Pendaftaran publik selalu menghasilkan akun pelanggan.
-            // Akun admin harus dibuat/promosikan melalui pengaturan tepercaya.
-            $modeldata['role'] = 'Pelanggan';
+            $modeldata['role'] = $requested_role === 'karyawan' ? 'Karyawan' : 'Pelanggan';
             $password_text = $modeldata['password'] ?? '';
             //update modeldata with the password hash
             $modeldata['password'] = $this->modeldata['password'] = password_hash($password_text, PASSWORD_DEFAULT);
@@ -159,7 +172,12 @@ class IndexController extends BaseController
             if ($this->validated()) {
                 $rec_id = $this->rec_id = $db->insert($tablename, $modeldata);
                 if ($rec_id) {
-                    $this->login_user($modeldata['email'], $password_text, false, 'pelanggan');
+                    $this->login_user(
+                        $modeldata['email'],
+                        $password_text,
+                        false,
+                        $requested_role === 'karyawan' ? 'admin' : 'pelanggan'
+                    );
                     return;
                 } else {
                     $this->set_page_error();

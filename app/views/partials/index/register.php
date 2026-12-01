@@ -73,6 +73,30 @@ $redirect_to = $this->redirect_to;
                                                 </div>
                                             </div>
                                         </div>
+                                        <div class="form-group">
+                                            <div class="row">
+                                                <div class="col-sm-4">
+                                                    <label class="control-label" for="role">Daftar sebagai <span class="text-danger">*</span></label>
+                                                </div>
+                                                <div class="col-sm-8">
+                                                    <select id="role" name="role" class="form-control" required>
+                                                        <option value="pelanggan" <?php echo $this->set_field_value('role', 'pelanggan') === 'pelanggan' ? 'selected' : ''; ?>>Pelanggan</option>
+                                                        <option value="karyawan" <?php echo $this->set_field_value('role', '') === 'karyawan' ? 'selected' : ''; ?>>Karyawan</option>
+                                                    </select>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="form-group">
+                                            <div class="row">
+                                                <div class="col-sm-4">
+                                                    <label class="control-label" for="kode_karyawan">Kode undangan Karyawan</label>
+                                                </div>
+                                                <div class="col-sm-8">
+                                                    <input id="kode_karyawan" name="kode_karyawan" type="password" class="form-control" autocomplete="off" />
+                                                    <small class="form-text text-muted">Wajib diisi jika mendaftar sebagai Karyawan.</small>
+                                                </div>
+                                            </div>
+                                        </div>
                                         <div class="form-group ">
                                             <div class="row">
                                                 <div class="col-sm-4">
