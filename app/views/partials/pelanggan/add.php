@@ -38,31 +38,7 @@ $redirect_to = $this->redirect_to;
                                         </div>
                                         <div class="col-sm-8">
                                             <div class="">
-                                                <select required=""  id="ctrl-nama_pelanggan" name="nama_pelanggan"  placeholder="Select a value ..."    class="custom-select" >
-                                                    <option value="">Select a value ...</option>
-                                                    <?php
-                                                    $nama_pelanggan_options = $comp_model->pelanggan_nama_pelanggan_option_list();
-                                                    if (!empty($nama_pelanggan_options)) {
-                                                        foreach ($nama_pelanggan_options as $option) {
-
-                                                            $value = !empty($option['value']) ? $option['value'] : null;
-                                                            $label = !empty($option['label'])
-                                                                ? $option['label']
-                                                                : $value;
-                                                            $selected = $this->set_field_selected(
-                                                                'nama_pelanggan',
-                                                                $value,
-                                                                ''
-                                                            );
-                                                            ?>
-                                                    <option <?php echo $selected; ?> value="<?php echo $value; ?>">
-                                                        <?php echo $label; ?>
-                                                    </option>
-                                                    <?php
-                                                        }
-                                                    }
-                                                    ?>
-                                                </select>
+                                                <input required type="text" maxlength="150" id="ctrl-nama_pelanggan" name="nama_pelanggan" value="<?php echo xssafe($this->set_field_value('nama_pelanggan', '')); ?>" placeholder="Masukkan nama pelanggan" class="form-control">
                                             </div>
                                         </div>
                                     </div>
