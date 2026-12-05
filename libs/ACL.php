@@ -16,12 +16,15 @@ class ACL
             'kategori' => ['list', 'add', 'edit', 'delete'],
             'log_stok' => ['list', 'add'],
             'rekap_penjualan' => ['list'],
+            'notifikasi' => ['list', 'read', 'promo'],
+            'keluhan' => ['list', 'update'],
+            'pelanggan_akun' => ['list', 'add'],
             'role_permissions' => ['list'],
             'roles' => ['list', 'view'],
             'produk' => ['list', 'view', 'add', 'edit', 'delete'],
             'barang' => ['list', 'view', 'add', 'edit', 'editfield', 'delete', 'import_data'],
             'pelanggan' => ['list', 'view', 'add', 'edit', 'editfield', 'delete', 'import_data'],
-            'transaksi' => ['list', 'view', 'add', 'edit', 'editfield', 'delete', 'import_data'],
+            'transaksi' => ['list', 'view', 'add', 'edit', 'editfield', 'update_status', 'delete', 'import_data'],
             'transaksi_detail' => ['list', 'view', 'edit', 'editfield', 'delete', 'import_data'],
             'user' => [
                 'list',
@@ -41,20 +44,27 @@ class ACL
             'kategori' => ['list', 'add', 'edit', 'delete'],
             'log_stok' => ['list', 'add'],
             'rekap_penjualan' => ['list'],
+            'notifikasi' => ['list', 'read', 'promo'],
+            'keluhan' => ['list', 'update'],
+            'pelanggan_akun' => ['list', 'add'],
             'role_permissions' => ['list'],
             'roles' => ['list', 'view'],
             'produk' => ['list', 'view', 'add', 'edit', 'delete'],
             'barang' => ['list', 'view', 'add', 'edit', 'editfield', 'delete', 'import_data'],
             'pelanggan' => ['list', 'view'],
-            'transaksi' => ['list', 'view', 'add'],
+            'transaksi' => ['list', 'view', 'add', 'update_status'],
             'transaksi_detail' => ['list', 'view'],
             'user' => ['list', 'view']
         ],
 
-        // Pelanggan hanya dapat melihat katalog produk. Semua operasi
-        // pelanggan, transaksi, stok, dan akun lain tetap tertutup.
+        // Customers see only their linked orders and may submit their own requests.
         'pelanggan' => [
-            'produk' => ['list', 'view']
+            'produk' => ['list', 'view'],
+            'pesanan' => ['list', 'add', 'update', 'remove', 'checkout'],
+            'transaksi_saya' => ['list'],
+            'profil_saya' => ['list', 'update'],
+            'notifikasi' => ['list', 'read'],
+            'keluhan' => ['list', 'add']
         ]
     ];
 

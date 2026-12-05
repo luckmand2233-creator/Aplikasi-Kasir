@@ -4,6 +4,8 @@ $can_add = ACL::is_allowed('transaksi/add');
 $can_edit = ACL::is_allowed('transaksi/edit');
 $can_view = ACL::is_allowed('transaksi/view');
 $can_delete = ACL::is_allowed('transaksi/delete');
+$can_update_status = ACL::is_allowed('transaksi/update_status');
+$status_labels = ['diproses' => 'Diproses', 'siap_diambil' => 'Siap diambil', 'selesai' => 'Selesai'];
 ?>
 <?php
 $comp_model = new SharedController();
@@ -86,6 +88,23 @@ $show_export_btn = $this->show_export_btn;
                                                 class="is-editable" <?php } ?>>
                                                 <?php echo xssafe($data['tanggal']); ?>
                                             </span>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <th class="title">Sumber:</th>
+                                        <td class="value"><?php echo ($data['sumber'] ?? 'kasir') === 'pelanggan' ? 'Pesanan pelanggan' : 'Kasir'; ?></td>
+                                    </tr>
+                                    <tr>
+                                        <th class="title">Status pesanan:</th>
+                                        <td class="value">
+                                            <span class="badge badge-info"><?php echo xssafe($status_labels[$data['status']] ?? 'Diproses'); ?></span>
+                                            <?php if ($can_update_status && $data['status'] !== 'selesai') { ?>
+                                                <?php $next_status = $data['status'] === 'diproses' ? 'siap_diambil' : 'selesai'; ?>
+                                                <form class="d-inline-block ml-2" method="post" action="<?php print_link('transaksi/update_status/' . (int) $data['id_transaksi'] . '?csrf_token=' . Csrf::$token); ?>">
+                                                    <input type="hidden" name="status" value="<?php echo xssafe($next_status); ?>" />
+                                                    <button class="btn btn-sm btn-primary" type="submit">Tandai <?php echo xssafe($status_labels[$next_status]); ?></button>
+                                                </form>
+                                            <?php } ?>
                                         </td>
                                     </tr>
                                 </tbody>

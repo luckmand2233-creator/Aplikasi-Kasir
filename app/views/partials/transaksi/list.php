@@ -4,6 +4,8 @@ $can_add = ACL::is_allowed('transaksi/add');
 $can_edit = ACL::is_allowed('transaksi/edit');
 $can_view = ACL::is_allowed('transaksi/view');
 $can_delete = ACL::is_allowed('transaksi/delete');
+$status_labels = ['diproses' => 'Diproses', 'siap_diambil' => 'Siap diambil', 'selesai' => 'Selesai'];
+$source_labels = ['kasir' => 'Kasir', 'pelanggan' => 'Pesanan pelanggan'];
 ?>
 <?php
 $comp_model = new SharedController();
@@ -119,6 +121,8 @@ $show_pagination = $this->show_pagination;
                                                 <th  class="td-id_transaksi"> Id Transaksi</th>
                                                 <th  class="td-id_pelanggan"> Nama Pelanggan</th>
                                                 <th  class="td-tanggal"> Tanggal</th>
+                                                <th>Sumber</th>
+                                                <th>Status Pesanan</th>
                                                 <th class="td-btn"></th>
                                             </tr>
                                         </thead>
@@ -179,6 +183,8 @@ $show_pagination = $this->show_pagination;
                                                             <?php echo xssafe($data['tanggal']); ?>
                                                         </span>
                                                     </td>
+                                                    <td><?php echo xssafe($source_labels[$data['sumber'] ?? 'kasir'] ?? 'Kasir'); ?></td>
+                                                    <td><span class="badge badge-info"><?php echo xssafe($status_labels[$data['status']] ?? 'Diproses'); ?></span></td>
                                                     <th class="td-btn">
                                                         <?php if ($can_view) { ?>
                                                         <a class="btn btn-sm btn-success has-tooltip" title="View Record" href="<?php print_link(

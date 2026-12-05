@@ -1809,6 +1809,54 @@ body#main {
   background: #fff;
 }
 
+.home-chart-card {
+  border: 1px solid #e7e6ec;
+  border-radius: 4px;
+  box-shadow: 0 2px 8px rgba(23, 20, 31, 0.05);
+}
+
+.home-chart-wrap {
+  position: relative;
+  height: 290px;
+}
+
+.customer-transactions {
+  max-width: 1100px;
+  margin: 0 auto;
+}
+
+.receipt-print-header {
+  padding: 24px 20px 12px;
+}
+
+@media print {
+  body.printing-receipt * {
+    visibility: hidden !important;
+  }
+
+  body.printing-receipt .receipt-card.receipt-printing,
+  body.printing-receipt .receipt-card.receipt-printing * {
+    visibility: visible !important;
+  }
+
+  body.printing-receipt .receipt-card.receipt-printing {
+    position: absolute !important;
+    top: 0 !important;
+    left: 0 !important;
+    width: 100% !important;
+    border: 0 !important;
+    box-shadow: none !important;
+  }
+
+  body.printing-receipt .receipt-card.receipt-printing .receipt-print-header {
+    display: block !important;
+  }
+
+  body.printing-receipt .no-print {
+    display: none !important;
+  }
+}
+
 .home-dashboard + .footer,
 #main-content > .footer {
   margin-top: 0;

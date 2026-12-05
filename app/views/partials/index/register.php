@@ -86,13 +86,13 @@ $redirect_to = $this->redirect_to;
                                                 </div>
                                             </div>
                                         </div>
-                                        <div class="form-group">
+                                        <div class="form-group" id="employee-invite-field">
                                             <div class="row">
                                                 <div class="col-sm-4">
                                                     <label class="control-label" for="kode_karyawan">Kode undangan Karyawan</label>
                                                 </div>
                                                 <div class="col-sm-8">
-                                                    <input id="kode_karyawan" name="kode_karyawan" type="password" class="form-control" autocomplete="off" />
+                                                    <input id="kode_karyawan" name="kode_karyawan" type="password" class="form-control" autocomplete="new-password" />
                                                     <small class="form-text text-muted">Wajib diisi jika mendaftar sebagai Karyawan.</small>
                                                 </div>
                                             </div>
@@ -152,4 +152,19 @@ $redirect_to = $this->redirect_to;
                     </div>
                 </div>
             </section>
+<script>
+    (function () {
+        var role = document.getElementById('role');
+        var field = document.getElementById('employee-invite-field');
+        var code = document.getElementById('kode_karyawan');
+        function updateInviteField() {
+            var employee = role.value === 'karyawan';
+            field.style.display = employee ? '' : 'none';
+            code.required = employee;
+            if (!employee) code.value = '';
+        }
+        role.addEventListener('change', updateInviteField);
+        updateInviteField();
+    }());
+</script>
 

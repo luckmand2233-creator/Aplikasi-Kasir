@@ -39,7 +39,9 @@ class TransaksiController extends SecureController
             'transaksi.id_transaksi',
             'transaksi.id_pelanggan',
             'pelanggan.nama_pelanggan AS pelanggan_nama_pelanggan',
-            'transaksi.tanggal'
+            'transaksi.tanggal',
+            'transaksi.status',
+            'transaksi.sumber'
         ];
         $pagination = $this->get_pagination(MAX_RECORD_COUNT); // get current pagination e.g array(page_number, page_limit)
         //search table record
@@ -103,7 +105,9 @@ class TransaksiController extends SecureController
             'transaksi.id_transaksi',
             'transaksi.id_pelanggan',
             'pelanggan.nama_pelanggan AS pelanggan_nama_pelanggan',
-            'transaksi.tanggal'
+            'transaksi.tanggal',
+            'transaksi.status',
+            'transaksi.sumber'
         ];
         if ($value && in_array($rec_id, ['id_transaksi', 'id_pelanggan', 'tanggal'], true)) {
             $db->where($rec_id, urldecode($value)); //select record based on field name
@@ -127,6 +131,67 @@ class TransaksiController extends SecureController
             }
         }
         return $this->render_view('transaksi/view.php', $record);
+    }
+
+    function update_status($id = null, $formdata = null)
+    {
+        Csrf::cross_check();
+        $transaction_id = filter_var($id, FILTER_VALIDATE_INT);
+        $next_status = isset($formdata['status']) && is_string($formdata['status']) ? $formdata['status'] : '';
+        $labels = [
+            'diproses' => 'sedang diproses',
+            'siap_diambil' => 'siap diambil',
+            'selesai' => 'selesai'
+        ];
+        if (!$transaction_id || !isset($labels[$next_status])) {
+            $this->set_flash_msg('Status pesanan tidak valid.', 'danger');
+            return $this->redirect('transaksi');
+        }
+
+        $db = $this->GetModel();
+        $db->startTransaction();
+        try {
+            $db->where('id_transaksi', $transaction_id)->setQueryOption('FOR UPDATE');
+            $transaction = $db->getOne($this->tablename, ['id_transaksi', 'id_pelanggan', 'status']);
+            if (!$transaction) {
+                throw new RuntimeException('Transaksi tidak ditemukan.');
+            }
+            $transitions = [
+                'diproses' => 'siap_diambil',
+                'siap_diambil' => 'selesai'
+            ];
+            if (($transitions[$transaction['status']] ?? null) !== $next_status) {
+                throw new RuntimeException('Status hanya dapat diubah berurutan: Diproses, Siap diambil, lalu Selesai.');
+            }
+
+            $db->where('id_transaksi', $transaction_id);
+            if (!$db->update($this->tablename, ['status' => $next_status])) {
+                throw new RuntimeException('Status pesanan gagal diperbarui.');
+            }
+            $customer = $db->rawQuery(
+                'SELECT id_user FROM pelanggan_akun WHERE id_pelanggan = ? LIMIT 1',
+                [(int) $transaction['id_pelanggan']]
+            );
+            if (!empty($customer)) {
+                if (!$db->insert('notifikasi', [
+                    'id_user' => (int) $customer[0]['id_user'],
+                    'jenis' => 'pesanan',
+                    'judul' => 'Status pesanan diperbarui',
+                    'pesan' => 'Transaksi #' . $transaction_id . ' ' . $labels[$next_status] . '.',
+                    'url' => 'transaksi_saya'
+                ])) {
+                    throw new RuntimeException('Notifikasi status pesanan gagal disimpan.');
+                }
+            }
+            $db->commit();
+            $this->set_flash_msg('Status pesanan berhasil diperbarui.', 'success');
+        } catch (Throwable $e) {
+            if ($db->transaction) {
+                $db->rollback();
+            }
+            $this->set_flash_msg($e->getMessage(), 'danger');
+        }
+        return $this->redirect('transaksi/view/' . $transaction_id);
     }
     /**
      * Insert new record to the database table
@@ -152,6 +217,9 @@ class TransaksiController extends SecureController
             ];
             $this->filter_vals = true; //set whether to remove empty fields
             $modeldata = $this->modeldata = $this->validate_form($postdata);
+            // Sales entered at the cashier are completed immediately.
+            $modeldata['status'] = 'selesai';
+            $modeldata['sumber'] = 'kasir';
             if (isset($modeldata['tanggal']) && !$this->is_valid_date($modeldata['tanggal'])) {
                 $this->view->page_error[] = 'Tanggal transaksi tidak valid';
             }

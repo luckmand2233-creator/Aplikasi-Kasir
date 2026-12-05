@@ -36,9 +36,9 @@ class Log_stokController extends SecureController
 
     function add($formdata = null)
     {
-        $record = (object) ['id_barang' => '', 'jenis' => 'masuk', 'jumlah' => '', 'keterangan' => ''];
+        $record = (object) ['id_barang' => '', 'jenis' => 'masuk', 'jumlah' => '', 'keterangan' => '', 'pemasok' => '', 'referensi' => ''];
         if ($formdata) {
-            foreach (['id_barang', 'jenis', 'jumlah', 'keterangan'] as $key) {
+            foreach (['id_barang', 'jenis', 'jumlah', 'keterangan', 'pemasok', 'referensi'] as $key) {
                 $value = $formdata[$key] ?? '';
                 $record->$key = is_scalar($value) ? (string) $value : '';
             }
@@ -46,10 +46,24 @@ class Log_stokController extends SecureController
             $quantity = filter_var($formdata['jumlah'] ?? null, FILTER_VALIDATE_INT);
             $type = $formdata['jenis'] ?? '';
             $note = $formdata['keterangan'] ?? '';
+            $supplier = isset($formdata['pemasok']) && is_string($formdata['pemasok']) ? trim($formdata['pemasok']) : '';
+            $reference = isset($formdata['referensi']) && is_string($formdata['referensi']) ? trim($formdata['referensi']) : '';
             if (!$barang_id || $quantity === false || $quantity < 1 ||
-                !in_array($type, ['masuk', 'keluar'], true) || !is_string($note) || strlen($note) > 255) {
+                !in_array($type, ['masuk', 'keluar'], true) || !is_string($note) || strlen($note) > 120 ||
+                strlen($supplier) > 100 || strlen($reference) > 60 || ($type === 'masuk' && $supplier === '')) {
                 $this->set_page_error('Pilih produk, jenis perubahan, dan jumlah yang valid.');
             } else {
+                $description = trim($note);
+                if ($type === 'masuk') {
+                    $description = 'Penerimaan dari ' . $supplier;
+                    if ($reference !== '') {
+                        $description .= ' | Ref: ' . $reference;
+                    }
+                    if (trim($note) !== '') {
+                        $description .= ' | ' . trim($note);
+                    }
+                }
+                $description = substr($description, 0, 255);
                 $db = $this->GetModel();
                 $db->startTransaction();
                 try {
@@ -59,7 +73,7 @@ class Log_stokController extends SecureController
                         $barang_id,
                         $delta,
                         $type,
-                        $note,
+                        $description,
                         get_active_user('id_user')
                     );
                     if (!$result['ok']) {

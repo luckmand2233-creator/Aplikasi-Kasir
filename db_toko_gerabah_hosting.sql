@@ -14,6 +14,8 @@ CREATE TABLE IF NOT EXISTS `user` (
     `login_session_key` VARCHAR(255) DEFAULT NULL,
     `password_reset_key` VARCHAR(255) DEFAULT NULL,
     `password_expire_date` DATETIME DEFAULT NULL,
+    `no_telepon` VARCHAR(30) DEFAULT NULL,
+    `alamat` TEXT DEFAULT NULL,
     PRIMARY KEY (`id_user`),
     UNIQUE KEY `uq_user_nama` (`nama`),
     UNIQUE KEY `uq_user_email` (`email`)
@@ -47,10 +49,25 @@ CREATE TABLE IF NOT EXISTS `pelanggan` (
     KEY `idx_pelanggan_nama` (`nama_pelanggan`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+CREATE TABLE IF NOT EXISTS `pelanggan_akun` (
+    `id_user` INT UNSIGNED NOT NULL,
+    `id_pelanggan` INT UNSIGNED NOT NULL,
+    PRIMARY KEY (`id_user`),
+    UNIQUE KEY `uq_pelanggan_akun_pelanggan` (`id_pelanggan`),
+    CONSTRAINT `fk_pelanggan_akun_user`
+        FOREIGN KEY (`id_user`) REFERENCES `user` (`id_user`)
+        ON UPDATE CASCADE ON DELETE CASCADE,
+    CONSTRAINT `fk_pelanggan_akun_pelanggan`
+        FOREIGN KEY (`id_pelanggan`) REFERENCES `pelanggan` (`id_pelanggan`)
+        ON UPDATE CASCADE ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
 CREATE TABLE IF NOT EXISTS `transaksi` (
     `id_transaksi` INT UNSIGNED NOT NULL AUTO_INCREMENT,
     `id_pelanggan` INT UNSIGNED NOT NULL,
     `tanggal` DATE NOT NULL,
+    `status` ENUM('diproses', 'siap_diambil', 'selesai') NOT NULL DEFAULT 'diproses',
+    `sumber` ENUM('kasir', 'pelanggan') NOT NULL DEFAULT 'kasir',
     PRIMARY KEY (`id_transaksi`),
     KEY `idx_transaksi_pelanggan` (`id_pelanggan`),
     CONSTRAINT `fk_transaksi_pelanggan`
@@ -95,6 +112,40 @@ CREATE TABLE IF NOT EXISTS `log_stok` (
         ON UPDATE CASCADE ON DELETE SET NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+CREATE TABLE IF NOT EXISTS `notifikasi` (
+    `id_notifikasi` BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+    `id_user` INT UNSIGNED NOT NULL,
+    `jenis` ENUM('pesanan', 'promo', 'keluhan') NOT NULL,
+    `judul` VARCHAR(120) NOT NULL,
+    `pesan` VARCHAR(1000) NOT NULL,
+    `url` VARCHAR(255) DEFAULT NULL,
+    `dibuat_pada` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    `dibaca_pada` DATETIME DEFAULT NULL,
+    PRIMARY KEY (`id_notifikasi`),
+    KEY `idx_notifikasi_user_date` (`id_user`, `dibuat_pada`),
+    CONSTRAINT `fk_notifikasi_user` FOREIGN KEY (`id_user`) REFERENCES `user` (`id_user`)
+        ON UPDATE CASCADE ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS `keluhan` (
+    `id_keluhan` BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+    `id_user` INT UNSIGNED NOT NULL,
+    `id_transaksi` INT UNSIGNED DEFAULT NULL,
+    `jenis` ENUM('koreksi', 'komplain') NOT NULL,
+    `pesan` TEXT NOT NULL,
+    `status` ENUM('baru', 'ditinjau', 'selesai') NOT NULL DEFAULT 'baru',
+    `tanggapan` TEXT DEFAULT NULL,
+    `dibuat_pada` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    `diperbarui_pada` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    PRIMARY KEY (`id_keluhan`),
+    KEY `idx_keluhan_user_date` (`id_user`, `dibuat_pada`),
+    KEY `idx_keluhan_transaksi` (`id_transaksi`),
+    CONSTRAINT `fk_keluhan_user` FOREIGN KEY (`id_user`) REFERENCES `user` (`id_user`)
+        ON UPDATE CASCADE ON DELETE CASCADE,
+    CONSTRAINT `fk_keluhan_transaksi` FOREIGN KEY (`id_transaksi`) REFERENCES `transaksi` (`id_transaksi`)
+        ON UPDATE CASCADE ON DELETE SET NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
 -- Dump lama tidak memiliki data kategori. Semua barang lama dimasukkan ke Umum.
 INSERT IGNORE INTO `kategori` (`id_kategori`, `nama_kategori`) VALUES (1, 'Umum');
 
@@ -117,6 +168,9 @@ INSERT INTO `transaksi` (`id_transaksi`, `id_pelanggan`, `tanggal`) VALUES
 (1, 1, '2026-11-25'),
 (2, 1, '2026-11-25'),
 (3, 2, '2026-11-25');
+
+-- Seeded historical transactions are already completed.
+UPDATE `transaksi` SET `status` = 'selesai';
 
 -- Harga satuan historis diambil dari harga barang yang tersedia di dump lama.
 INSERT INTO `transaksi_detail` (`id_detail`, `id_transaksi`, `id_barang`, `jumlah`, `harga_satuan`) VALUES

@@ -170,8 +170,22 @@ class IndexController extends BaseController
                 }
             }
             if ($this->validated()) {
-                $rec_id = $this->rec_id = $db->insert($tablename, $modeldata);
-                if ($rec_id) {
+                $db->startTransaction();
+                try {
+                    $rec_id = $this->rec_id = $db->insert($tablename, $modeldata);
+                    if (!$rec_id) {
+                        throw new RuntimeException('Akun gagal dibuat.');
+                    }
+                    if ($requested_role === 'pelanggan') {
+                        $customer_id = $db->insert('pelanggan', ['nama_pelanggan' => $modeldata['nama']]);
+                        if (!$customer_id || !$db->insert('pelanggan_akun', [
+                            'id_user' => $rec_id,
+                            'id_pelanggan' => $customer_id
+                        ])) {
+                            throw new RuntimeException('Profil pelanggan gagal dibuat.');
+                        }
+                    }
+                    $db->commit();
                     $this->login_user(
                         $modeldata['email'],
                         $password_text,
@@ -179,8 +193,12 @@ class IndexController extends BaseController
                         $requested_role === 'karyawan' ? 'admin' : 'pelanggan'
                     );
                     return;
-                } else {
-                    $this->set_page_error();
+                } catch (Throwable $e) {
+                    if ($db->transaction) {
+                        $db->rollback();
+                    }
+                    error_log('User registration failed: ' . $e->getMessage());
+                    $this->set_page_error('Pendaftaran gagal disimpan. Coba lagi atau hubungi administrator.');
                 }
             }
         }

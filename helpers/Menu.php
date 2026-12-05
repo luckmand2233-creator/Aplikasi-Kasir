@@ -15,6 +15,36 @@ class Menu
         ],
 
         [
+            'path' => 'transaksi_saya',
+            'label' => 'Riwayat Transaksi Saya',
+            'icon' => ''
+        ],
+
+        [
+            'path' => 'pesanan',
+            'label' => 'Keranjang / Pesanan',
+            'icon' => ''
+        ],
+
+        [
+            'path' => 'profil_saya',
+            'label' => 'Profil & Alamat',
+            'icon' => ''
+        ],
+
+        [
+            'path' => 'notifikasi',
+            'label' => 'Notifikasi',
+            'icon' => ''
+        ],
+
+        [
+            'path' => 'keluhan',
+            'label' => 'Komplain & Koreksi',
+            'icon' => ''
+        ],
+
+        [
             'path' => 'transaksi_detail',
             'label' => 'Detail Transaksi',
             'icon' => ''
@@ -28,7 +58,7 @@ class Menu
 
         [
             'path' => 'log_stok',
-            'label' => 'Log Stok',
+            'label' => 'Stok Masuk/Keluar',
             'icon' => ''
         ],
 
@@ -41,6 +71,12 @@ class Menu
         [
             'path' => 'pelanggan',
             'label' => 'Pelanggan',
+            'icon' => ''
+        ],
+
+        [
+            'path' => 'pelanggan_akun',
+            'label' => 'Hubungkan Akun Pelanggan',
             'icon' => ''
         ],
 
