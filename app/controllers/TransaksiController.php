@@ -40,9 +40,33 @@ class TransaksiController extends SecureController
             'transaksi.id_pelanggan',
             'pelanggan.nama_pelanggan AS pelanggan_nama_pelanggan',
             'transaksi.tanggal',
+            'transaksi.waktu',
             'transaksi.status',
             'transaksi.sumber'
         ];
+        $requested_periode = isset($request->periode) && is_string($request->periode)
+            ? $request->periode
+            : 'hari_ini';
+        $periode = in_array($requested_periode, ['hari_ini', 'tanggal', 'semua'], true)
+            ? $requested_periode
+            : 'hari_ini';
+        $tanggal_filter = date('Y-m-d');
+        if ($periode === 'tanggal') {
+            $requested_date = isset($request->tanggal) && is_string($request->tanggal)
+                ? $request->tanggal
+                : '';
+            if ($this->is_valid_date($requested_date)) {
+                $tanggal_filter = $requested_date;
+            } else {
+                $this->set_page_error('Pilih tanggal transaksi yang valid.');
+                $periode = 'hari_ini';
+            }
+        }
+        if ($periode === 'hari_ini') {
+            $db->where('transaksi.tanggal', date('Y-m-d'));
+        } elseif ($periode === 'tanggal') {
+            $db->where('transaksi.tanggal', $tanggal_filter);
+        }
         $pagination = $this->get_pagination(MAX_RECORD_COUNT); // get current pagination e.g array(page_number, page_limit)
         //search table record
         if (!empty($request->search)) {
@@ -78,6 +102,8 @@ class TransaksiController extends SecureController
         $data->record_count = $records_count;
         $data->total_records = $total_records;
         $data->total_page = $total_pages;
+        $data->periode = $periode;
+        $data->tanggal_filter = $tanggal_filter;
         if ($db->getLastError()) {
             $this->set_page_error();
         }
@@ -106,6 +132,7 @@ class TransaksiController extends SecureController
             'transaksi.id_pelanggan',
             'pelanggan.nama_pelanggan AS pelanggan_nama_pelanggan',
             'transaksi.tanggal',
+            'transaksi.waktu',
             'transaksi.status',
             'transaksi.sumber'
         ];
@@ -220,6 +247,7 @@ class TransaksiController extends SecureController
             // Sales entered at the cashier are completed immediately.
             $modeldata['status'] = 'selesai';
             $modeldata['sumber'] = 'kasir';
+            $modeldata['waktu'] = date('H:i:s');
             if (isset($modeldata['tanggal']) && !$this->is_valid_date($modeldata['tanggal'])) {
                 $this->view->page_error[] = 'Tanggal transaksi tidak valid';
             }

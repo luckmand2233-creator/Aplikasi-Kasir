@@ -30,14 +30,14 @@ class Rekap_penjualanController extends SecureController
 
         $db = $this->GetModel();
         $records = $db->rawQuery(
-            'SELECT t.id_transaksi, t.tanggal, p.nama_pelanggan, SUM(d.jumlah) AS jumlah_item, '
+            'SELECT t.id_transaksi, t.tanggal, t.waktu, p.nama_pelanggan, SUM(d.jumlah) AS jumlah_item, '
                 . 'COALESCE(SUM(d.jumlah * d.harga_satuan), 0) AS total_penjualan '
                 . 'FROM transaksi t '
                 . 'INNER JOIN pelanggan p ON p.id_pelanggan = t.id_pelanggan '
                 . 'INNER JOIN transaksi_detail d ON d.id_transaksi = t.id_transaksi '
                 . 'WHERE t.tanggal >= ? AND t.tanggal <= ? '
-                . 'GROUP BY t.id_transaksi, t.tanggal, p.nama_pelanggan '
-                . 'ORDER BY t.tanggal DESC, t.id_transaksi DESC',
+                . 'GROUP BY t.id_transaksi, t.tanggal, t.waktu, p.nama_pelanggan '
+                . 'ORDER BY t.tanggal DESC, t.waktu DESC, t.id_transaksi DESC',
             [$start, $end]
         );
         $records = $records ?: [];

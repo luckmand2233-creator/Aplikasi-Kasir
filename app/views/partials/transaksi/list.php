@@ -41,8 +41,29 @@ $show_pagination = $this->show_pagination;
                     </a>
                     <?php } ?>
                 </div>
+                <div class="col-sm-3">
+                    <form action="<?php print_link('transaksi'); ?>" method="get" class="my-1">
+                        <label class="sr-only" for="transaksi-periode">Periode transaksi</label>
+                        <select id="transaksi-periode" name="periode" class="form-control" onchange="this.form.submit()">
+                            <option value="hari_ini" <?php echo $view_data->periode === 'hari_ini' ? 'selected' : ''; ?>>Hari ini saja</option>
+                            <option value="tanggal" <?php echo $view_data->periode === 'tanggal' ? 'selected' : ''; ?>>Pilih tanggal</option>
+                            <option value="semua" <?php echo $view_data->periode === 'semua' ? 'selected' : ''; ?>>Semua waktu</option>
+                        </select>
+                        <?php if ($view_data->periode !== 'tanggal') { ?><input type="hidden" name="tanggal" value="<?php echo xssafe($view_data->tanggal_filter); ?>" /><?php } ?>
+                        <?php if ($view_data->periode === 'tanggal') { ?>
+                        <div class="input-group mt-1">
+                            <label class="sr-only" for="transaksi-tanggal">Tanggal transaksi</label>
+                            <input id="transaksi-tanggal" type="date" name="tanggal" class="form-control" value="<?php echo xssafe($view_data->tanggal_filter); ?>" />
+                            <div class="input-group-append"><button class="btn btn-secondary" type="submit">Tampilkan</button></div>
+                        </div>
+                        <?php } ?>
+                        <noscript><button class="btn btn-secondary btn-sm mt-1" type="submit">Terapkan</button></noscript>
+                    </form>
+                </div>
                 <div class="col-sm-4 ">
                     <form  class="search" action="<?php print_link('transaksi'); ?>" method="get">
+                        <input type="hidden" name="periode" value="<?php echo xssafe($view_data->periode); ?>" />
+                        <?php if ($view_data->periode === 'tanggal') { ?><input type="hidden" name="tanggal" value="<?php echo xssafe($view_data->tanggal_filter); ?>" /><?php } ?>
                         <div class="input-group">
                             <input value="<?php echo get_value(
                                 'search'
@@ -121,6 +142,7 @@ $show_pagination = $this->show_pagination;
                                                 <th  class="td-id_transaksi"> Id Transaksi</th>
                                                 <th  class="td-id_pelanggan"> Nama Pelanggan</th>
                                                 <th  class="td-tanggal"> Tanggal</th>
+                                                <th>Jam</th>
                                                 <th>Sumber</th>
                                                 <th>Status Pesanan</th>
                                                 <th class="td-btn"></th>
@@ -183,6 +205,7 @@ $show_pagination = $this->show_pagination;
                                                             <?php echo xssafe($data['tanggal']); ?>
                                                         </span>
                                                     </td>
+                                                    <td><?php echo !empty($data['waktu']) ? xssafe(substr((string) $data['waktu'], 0, 5)) : '-'; ?></td>
                                                     <td><?php echo xssafe($source_labels[$data['sumber'] ?? 'kasir'] ?? 'Kasir'); ?></td>
                                                     <td><span class="badge badge-info"><?php echo xssafe($status_labels[$data['status']] ?? 'Diproses'); ?></span></td>
                                                     <th class="td-btn">
@@ -218,7 +241,18 @@ $show_pagination = $this->show_pagination;
                                         </table>
                                         <?php if (empty($records)) { ?>
                                         <h4 class="bg-light text-center border-top text-muted animated bounce  p-3">
-                                            <i class="fa fa-ban"></i> No record found
+                                            <i class="fa fa-ban"></i>
+                                            <?php
+                                            if ($view_data->periode === 'hari_ini') {
+                                                echo 'Belum ada transaksi hari ini.';
+                                            } elseif ($view_data->periode === 'tanggal') {
+                                                echo 'Belum ada transaksi pada tanggal ' . xssafe($view_data->tanggal_filter) . '.';
+                                            } elseif (get_value('search')) {
+                                                echo 'Tidak ada transaksi yang cocok dengan pencarian.';
+                                            } else {
+                                                echo 'Belum ada transaksi.';
+                                            }
+                                            ?>
                                         </h4>
                                         <?php } ?>
                                     </div>

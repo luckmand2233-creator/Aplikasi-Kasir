@@ -91,6 +91,10 @@ $show_export_btn = $this->show_export_btn;
                                         </td>
                                     </tr>
                                     <tr>
+                                        <th class="title">Jam transaksi:</th>
+                                        <td class="value"><?php echo !empty($data['waktu']) ? xssafe(substr((string) $data['waktu'], 0, 5)) : 'Belum tercatat'; ?></td>
+                                    </tr>
+                                    <tr>
                                         <th class="title">Sumber:</th>
                                         <td class="value"><?php echo ($data['sumber'] ?? 'kasir') === 'pelanggan' ? 'Pesanan pelanggan' : 'Kasir'; ?></td>
                                     </tr>

@@ -146,6 +146,7 @@ class PesananController extends SecureController
             $transaction_id = $db->insert('transaksi', [
                 'id_pelanggan' => (int) $mapping[0]['id_pelanggan'],
                 'tanggal' => date('Y-m-d'),
+                'waktu' => date('H:i:s'),
                 'status' => 'diproses',
                 'sumber' => 'pelanggan'
             ]);

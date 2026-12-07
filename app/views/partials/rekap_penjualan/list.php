@@ -16,14 +16,14 @@
             <div class="col-md-4 mb-2"><div class="card"><div class="card-body"><div class="text-muted">Jumlah Barang Terjual</div><strong><?php echo (int) $data->jumlah_item; ?></strong></div></div></div>
         </div>
         <div class="table-responsive"><table class="table table-striped table-sm">
-            <thead class="bg-light"><tr><th>#</th><th>Tanggal</th><th>Id Transaksi</th><th>Nama Pelanggan</th><th>Jumlah Barang</th><th class="text-right">Total</th></tr></thead>
+            <thead class="bg-light"><tr><th>#</th><th>Tanggal</th><th>Jam</th><th>Id Transaksi</th><th>Nama Pelanggan</th><th>Jumlah Barang</th><th class="text-right">Total</th></tr></thead>
             <tbody>
             <?php foreach ($records as $index => $record) { ?>
-                <tr><th><?php echo $index + 1; ?></th><td><?php echo xssafe($record['tanggal']); ?></td><td><?php echo (int) $record['id_transaksi']; ?></td>
+                <tr><th><?php echo $index + 1; ?></th><td><?php echo xssafe($record['tanggal']); ?></td><td><?php echo !empty($record['waktu']) ? xssafe(substr((string) $record['waktu'], 0, 5)) : '-'; ?></td><td><?php echo (int) $record['id_transaksi']; ?></td>
                     <td><?php echo xssafe($record['nama_pelanggan']); ?></td><td><?php echo (int) $record['jumlah_item']; ?></td>
                     <td class="text-right">Rp <?php echo number_format((float) $record['total_penjualan'], 0, ',', '.'); ?></td></tr>
             <?php } ?>
-            <?php if (empty($records)) { ?><tr><td colspan="6" class="text-center text-muted p-4">Belum ada penjualan pada rentang tanggal ini.</td></tr><?php } ?>
+            <?php if (empty($records)) { ?><tr><td colspan="7" class="text-center text-muted p-4">Belum ada penjualan pada rentang tanggal ini.</td></tr><?php } ?>
             </tbody></table></div>
     </div>
 </section>

@@ -10,6 +10,21 @@ class Transaksi_detailController extends SecureController
         parent::__construct();
         $this->tablename = 'transaksi_detail';
     }
+
+    private function is_valid_date($date)
+    {
+        if (!is_string($date)) {
+            return false;
+        }
+
+        $parsed_date = DateTimeImmutable::createFromFormat('!Y-m-d', $date);
+        $date_errors = DateTimeImmutable::getLastErrors();
+
+        return $parsed_date instanceof DateTimeImmutable &&
+            $parsed_date->format('Y-m-d') === $date &&
+            ($date_errors === false || ($date_errors['warning_count'] === 0 && $date_errors['error_count'] === 0));
+    }
+
     private function get_current_price($db, $barang_id)
     {
         $db->where('id_barang', $barang_id);
@@ -61,12 +76,38 @@ class Transaksi_detailController extends SecureController
         $tablename = $this->tablename;
         $fields = [
             'transaksi_detail.id_detail',
+            'transaksi_detail.id_transaksi AS transaksi_id_transaksi',
+            'transaksi.tanggal AS transaksi_tanggal',
+            'transaksi.waktu AS transaksi_waktu',
             'transaksi_detail.id_barang',
             'barang.nama_barang AS barang_nama_barang',
             'transaksi_detail.jumlah',
             'transaksi_detail.harga_satuan AS barang_harga_barang',
             'transaksi_detail.jumlah*transaksi_detail.harga_satuan AS Total'
         ];
+        $requested_periode = isset($request->periode) && is_string($request->periode)
+            ? $request->periode
+            : 'hari_ini';
+        $periode = in_array($requested_periode, ['hari_ini', 'tanggal', 'semua'], true)
+            ? $requested_periode
+            : 'hari_ini';
+        $tanggal_filter = date('Y-m-d');
+        if ($periode === 'tanggal') {
+            $requested_date = isset($request->tanggal) && is_string($request->tanggal)
+                ? $request->tanggal
+                : '';
+            if ($this->is_valid_date($requested_date)) {
+                $tanggal_filter = $requested_date;
+            } else {
+                $this->set_page_error('Pilih tanggal transaksi yang valid.');
+                $periode = 'hari_ini';
+            }
+        }
+        if ($periode === 'hari_ini') {
+            $db->where('transaksi.tanggal', date('Y-m-d'));
+        } elseif ($periode === 'tanggal') {
+            $db->where('transaksi.tanggal', $tanggal_filter);
+        }
         $pagination = $this->get_pagination(MAX_RECORD_COUNT); // get current pagination e.g array(page_number, page_limit)
         //search table record
         if (!empty($request->search)) {
@@ -87,6 +128,7 @@ class Transaksi_detailController extends SecureController
             //template to use when ajax search
             $this->view->search_template = 'transaksi_detail/search.php';
         }
+        $db->join('transaksi', 'transaksi_detail.id_transaksi = transaksi.id_transaksi', 'LEFT');
         $db->join('barang', 'transaksi_detail.id_barang = barang.id_barang', 'INNER');
         $this->apply_list_order([
             'id_detail' => 'transaksi_detail.id_detail',
@@ -94,8 +136,14 @@ class Transaksi_detailController extends SecureController
             'jumlah' => 'transaksi_detail.jumlah',
             'harga_satuan' => 'transaksi_detail.harga_satuan'
         ], 'transaksi_detail.id_detail');
-        if ($fieldname && in_array($fieldname, ['id_detail', 'id_transaksi', 'id_barang', 'jumlah'], true)) {
-            $db->where($fieldname, $fieldvalue); //filter by a single field name
+        $field_columns = [
+            'id_detail' => 'transaksi_detail.id_detail',
+            'id_transaksi' => 'transaksi_detail.id_transaksi',
+            'id_barang' => 'transaksi_detail.id_barang',
+            'jumlah' => 'transaksi_detail.jumlah'
+        ];
+        if ($fieldname && isset($field_columns[$fieldname])) {
+            $db->where($field_columns[$fieldname], $fieldvalue); //filter by a single field name
         }
         $tc = $db->withTotalCount();
         $records = $db->get($tablename, $pagination, $fields);
@@ -108,6 +156,8 @@ class Transaksi_detailController extends SecureController
         $data->record_count = $records_count;
         $data->total_records = $total_records;
         $data->total_page = $total_pages;
+        $data->periode = $periode;
+        $data->tanggal_filter = $tanggal_filter;
         if ($db->getLastError()) {
             $this->set_page_error();
         }
@@ -134,6 +184,8 @@ class Transaksi_detailController extends SecureController
         $fields = [
             'transaksi_detail.id_detail',
             'transaksi_detail.id_transaksi',
+            'transaksi.tanggal AS transaksi_tanggal',
+            'transaksi.waktu AS transaksi_waktu',
             'transaksi_detail.id_barang',
             'barang.nama_barang AS barang_nama_barang',
             'transaksi_detail.jumlah',
@@ -146,6 +198,7 @@ class Transaksi_detailController extends SecureController
         } else {
             $db->where('transaksi_detail.id_detail', $rec_id); //select record based on primary key
         }
+        $db->join('transaksi', 'transaksi_detail.id_transaksi = transaksi.id_transaksi', 'LEFT');
         $db->join('barang', 'transaksi_detail.id_barang = barang.id_barang', 'INNER ');
         $record = $db->getOne($tablename, $fields);
         if ($record) {

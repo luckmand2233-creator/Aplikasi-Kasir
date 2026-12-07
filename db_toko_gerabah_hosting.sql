@@ -66,6 +66,7 @@ CREATE TABLE IF NOT EXISTS `transaksi` (
     `id_transaksi` INT UNSIGNED NOT NULL AUTO_INCREMENT,
     `id_pelanggan` INT UNSIGNED NOT NULL,
     `tanggal` DATE NOT NULL,
+    `waktu` TIME DEFAULT NULL,
     `status` ENUM('diproses', 'siap_diambil', 'selesai') NOT NULL DEFAULT 'diproses',
     `sumber` ENUM('kasir', 'pelanggan') NOT NULL DEFAULT 'kasir',
     PRIMARY KEY (`id_transaksi`),

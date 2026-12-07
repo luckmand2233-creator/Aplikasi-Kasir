@@ -96,3 +96,6 @@
 [05-Dec-2026 19:27:11 UTC] PHP Deprecated:  Creation of dynamic property Pagination::$route is deprecated in C:\laragon\www\Aplikasi-Kasir\app\views\partials\transaksi\list.php on line 302
 [07-Dec-2026 14:42:21 UTC] PHP Deprecated:  Creation of dynamic property Pagination::$route is deprecated in C:\laragon\www\Aplikasi-Kasir\app\views\partials\user\list.php on line 301
 [07-Dec-2026 14:42:27 UTC] PHP Deprecated:  Creation of dynamic property Pagination::$route is deprecated in C:\laragon\www\Aplikasi-Kasir\app\views\partials\pelanggan\list.php on line 286
+[07-Dec-2026 15:36:37 UTC] PHP Deprecated:  Creation of dynamic property Pagination::$route is deprecated in C:\laragon\www\Aplikasi-Kasir\app\views\partials\user\list.php on line 301
+[07-Dec-2026 15:36:59 UTC] PHP Deprecated:  Creation of dynamic property Pagination::$route is deprecated in C:\laragon\www\Aplikasi-Kasir\app\views\partials\transaksi_detail\list.php on line 285
+[07-Dec-2026 15:41:17 UTC] PHP Deprecated:  Creation of dynamic property Pagination::$route is deprecated in C:\laragon\www\Aplikasi-Kasir\app\views\partials\pelanggan\list.php on line 286

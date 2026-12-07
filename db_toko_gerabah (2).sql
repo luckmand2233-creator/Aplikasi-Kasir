@@ -71,7 +71,8 @@ INSERT INTO `pelanggan` (`id_pelanggan`, `nama_pelanggan`) VALUES
 CREATE TABLE `transaksi` (
   `id_transaksi` int(11) NOT NULL,
   `id_pelanggan` varchar(255) NOT NULL,
-  `tanggal` date NOT NULL
+  `tanggal` date NOT NULL,
+  `waktu` time DEFAULT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 --

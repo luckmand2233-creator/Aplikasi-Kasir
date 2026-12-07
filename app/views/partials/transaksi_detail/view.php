@@ -57,6 +57,14 @@ $show_export_btn = $this->show_export_btn;
                                         <th class="title"> Id Transaksi: </th>
                                         <td class="value"> <?php echo xssafe($data['id_transaksi']); ?></td>
                                     </tr>
+                                    <tr>
+                                        <th class="title">Tanggal transaksi:</th>
+                                        <td class="value"><?php echo xssafe($data['transaksi_tanggal'] ?? '-'); ?></td>
+                                    </tr>
+                                    <tr>
+                                        <th class="title">Jam transaksi:</th>
+                                        <td class="value"><?php echo !empty($data['transaksi_waktu']) ? xssafe(substr((string) $data['transaksi_waktu'], 0, 5)) : 'Belum tercatat'; ?></td>
+                                    </tr>
                                     <tr  class="td-id_barang">
                                         <th class="title"> Id Barang: </th>
                                         <td class="value">

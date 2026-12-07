@@ -56,6 +56,7 @@ CREATE TABLE IF NOT EXISTS `transaksi` (
     `id_transaksi` INT UNSIGNED NOT NULL AUTO_INCREMENT,
     `id_pelanggan` INT UNSIGNED NOT NULL,
     `tanggal` DATE NOT NULL,
+    `waktu` TIME DEFAULT NULL,
     PRIMARY KEY (`id_transaksi`),
     KEY `idx_transaksi_pelanggan` (`id_pelanggan`),
     CONSTRAINT `fk_transaksi_pelanggan`
