@@ -2,7 +2,8 @@
 <section class="page">
     <div class="bg-light p-3 mb-3"><div class="container-fluid"><div class="row align-items-center">
         <div class="col"><h4 class="record-title mb-0">Rekap Penjualan</h4></div>
-        <div class="col-lg-7"><form action="<?php print_link('rekap_penjualan'); ?>" method="get" class="form-inline justify-content-lg-end">
+        <div class="col-lg-7"><form action="<?php print_link(''); ?>" method="get" class="form-inline justify-content-lg-end">
+            <input type="hidden" name="request_uri" value="rekap_penjualan" />
             <label class="mr-2" for="tanggal_mulai">Dari</label><input class="form-control mr-2 mb-2 mb-sm-0" id="tanggal_mulai" type="date" name="tanggal_mulai" value="<?php echo xssafe($data->tanggal_mulai); ?>" required />
             <label class="mr-2" for="tanggal_selesai">Sampai</label><input class="form-control mr-2 mb-2 mb-sm-0" id="tanggal_selesai" type="date" name="tanggal_selesai" value="<?php echo xssafe($data->tanggal_selesai); ?>" required />
             <button class="btn btn-primary" type="submit"><i class="fa fa-search"></i> Tampilkan</button>

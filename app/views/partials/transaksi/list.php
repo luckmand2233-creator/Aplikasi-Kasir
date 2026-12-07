@@ -42,7 +42,8 @@ $show_pagination = $this->show_pagination;
                     <?php } ?>
                 </div>
                 <div class="col-sm-3">
-                    <form action="<?php print_link('transaksi'); ?>" method="get" class="my-1">
+                    <form action="<?php print_link(''); ?>" method="get" class="my-1">
+                        <input type="hidden" name="request_uri" value="transaksi" />
                         <label class="sr-only" for="transaksi-periode">Periode transaksi</label>
                         <select id="transaksi-periode" name="periode" class="form-control" onchange="this.form.submit()">
                             <option value="hari_ini" <?php echo $view_data->periode === 'hari_ini' ? 'selected' : ''; ?>>Hari ini saja</option>
@@ -61,7 +62,8 @@ $show_pagination = $this->show_pagination;
                     </form>
                 </div>
                 <div class="col-sm-4 ">
-                    <form  class="search" action="<?php print_link('transaksi'); ?>" method="get">
+                    <form  class="search" action="<?php print_link(''); ?>" method="get">
+                        <input type="hidden" name="request_uri" value="transaksi" />
                         <input type="hidden" name="periode" value="<?php echo xssafe($view_data->periode); ?>" />
                         <?php if ($view_data->periode === 'tanggal') { ?><input type="hidden" name="tanggal" value="<?php echo xssafe($view_data->tanggal_filter); ?>" /><?php } ?>
                         <div class="input-group">
