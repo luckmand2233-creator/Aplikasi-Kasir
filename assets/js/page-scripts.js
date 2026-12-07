@@ -340,7 +340,7 @@ $(document).on('click', '[data-captcha]', function (e) {
  */
 $(document).on('click', '.btn-remove-table-row', function (e) {
   var tableBody = $(this).closest('table').find('tbody');
-  var rowCount = tableBody.find('tr.input-row:last').index() + 1;
+  var rowCount = tableBody.find('tr.input-row').length;
   var minRow = $(this).closest('table').data('minrow');
   if (rowCount > minRow) {
     $(this).closest('tr.input-row').remove();
@@ -351,12 +351,20 @@ $(document).on('click', '.btn-remove-table-row', function (e) {
  */
 $(document).on('click', '.btn-add-table-row', function (e) {
   var tableBody = $(this).closest('table').find('tbody');
-  var rowCount = tableBody.find('tr.input-row:last').index() + 1;
+  var rows = tableBody.find('tr.input-row');
+  var rowCount = rows.length;
   var maxRow = $(this).closest('table').data('maxrow');
   if (rowCount < maxRow) {
     var templateId = $(this).data('template');
     var trTemplate = $(templateId).html();
-    var nextRow = parseInt(rowCount) + 1;
+    var nextRow = 1;
+    rows.each(function () {
+      var inputName = $(this).find('[name]').first().attr('name') || '';
+      var rowMatch = inputName.match(/\[row(\d+)\]/i);
+      if (rowMatch) {
+        nextRow = Math.max(nextRow, parseInt(rowMatch[1], 10) + 1);
+      }
+    });
     trTemplate = trTemplate.replace(/row1/gi, 'row' + nextRow);
     var trNew = $(trTemplate);
     tableBody.append(trNew);

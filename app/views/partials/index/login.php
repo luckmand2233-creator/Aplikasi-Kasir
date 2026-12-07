@@ -5,7 +5,8 @@
             <div class="my-4 p-3 bg-light">
                 
                 <div>
-                    <h4><i class="fa fa-key"></i> User Login</h4>
+                    <h4><i class="fa fa-key"></i> Masuk ke Toko Gerabah</h4>
+                    <p class="text-muted">Gunakan akun Owner atau Karyawan yang dibuat oleh pemilik toko.</p>
                     <hr />
                     <?php $this::display_page_errors(); ?>
                     <form name="loginForm" action="<?php print_link(
@@ -18,15 +19,6 @@
                             </div>
                         </div>
 
-                        <div class="form-group">
-                            <label for="login-as">Masuk sebagai</label>
-                            <select id="login-as" name="login_as" class="form-control" required>
-                                <option value="">Pilih role</option>
-                                <option value="admin" <?php echo $this->set_field_value('login_as', '') === 'admin' ? 'selected' : ''; ?>>Admin</option>
-                                <option value="pelanggan" <?php echo $this->set_field_value('login_as', '') === 'pelanggan' ? 'selected' : ''; ?>>Pelanggan</option>
-                            </select>
-                        </div>
-                        
                         <div class="input-group form-group">
                             
                             <input  placeholder="Password" required="required" v-model="user.password" name="password" class="form-control " type="password" />
@@ -39,14 +31,14 @@
                             <div class="col-6">
                                 <label class="">
                                     <input value="true" type="checkbox" name="rememberme" />
-                                    Remember Me
+                                    Ingat saya
                                 </label>
                             </div>
                             
                             <div class="col-6">
                                 <a href="<?php print_link(
                                     'passwordmanager'
-                                ); ?>" class="text-danger"> Reset Password?</a>
+                                ); ?>" class="text-danger"> Lupa password?</a>
                             </div>
                             
                         </div>
@@ -61,12 +53,7 @@
                         </div>
                         <hr />
                         
-                        <div class="text-center">
-                            Don't Have an Account? <a href="<?php print_link(
-                                'index/register'
-                            ); ?>" class="btn btn-success">Register
-                            <i class="fa fa-user"></i></a>
-                        </div>
+                        <div class="text-center text-muted">Belum punya akun? Hubungi pemilik toko.</div>
                         
                     </form>
                 </div>

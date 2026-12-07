@@ -35,6 +35,25 @@ class SecureController extends BaseController
      */
     private function authenticate_user()
     {
+        // Re-check account status on each secured request so a disabled staff
+        // account cannot keep using an already-open session.
+        if (user_login_status()) {
+            $session_user = get_session('user_data');
+            $user_id = !empty($session_user['id_user']) ? (int) $session_user['id_user'] : 0;
+            $db = $this->GetModel();
+            $db->where('id_user', $user_id);
+            $current_user = $db->getOne('user');
+            $role = strtolower(trim((string) ($current_user['role'] ?? '')));
+            $staff_role = in_array($role, ['owner', 'admin', 'kasir', 'karyawan', 'operasional'], true);
+            $active = !isset($current_user['aktif']) || (int) $current_user['aktif'] === 1;
+            if (!$current_user || !$staff_role || !$active) {
+                clear_session('user_data');
+                clear_cookie('login_session_key');
+                return false;
+            }
+            $current_user['role'] = in_array($role, ['owner', 'admin'], true) ? 'Owner' : 'Kasir';
+            set_session('user_data', array_intersect_key($current_user, array_flip(['id_user', 'nama', 'email', 'role'])));
+        }
         if (user_login_status() == false) {
             //check if user has a login cookie
             $session_key = get_cookie('login_session_key');
@@ -51,11 +70,17 @@ class SecureController extends BaseController
                 $db = $this->GetModel();
                 $db->where('login_session_key', hash_value($session_key));
                 $user = $db->getOne('user');
-                if (!empty($user)) {
+                $role = strtolower(trim((string) ($user['role'] ?? '')));
+                $staff_role = in_array($role, ['owner', 'admin', 'kasir', 'karyawan', 'operasional'], true);
+                $active = !isset($user['aktif']) || (int) $user['aktif'] === 1;
+                if (!empty($user) && $staff_role && $active) {
                     session_regenerate_id(true);
+                    $user['role'] = in_array($role, ['owner', 'admin'], true) ? 'Owner' : 'Kasir';
                     $user = array_intersect_key($user, array_flip(['id_user', 'nama', 'email', 'role']));
                     set_session('user_data', $user);
                     ACL::$user_role = $user['role'];
+                } elseif (!empty($user)) {
+                    clear_cookie('login_session_key');
                 }
             }
         }

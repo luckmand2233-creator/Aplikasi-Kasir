@@ -29,13 +29,13 @@ $show_pagination = $this->show_pagination;
         <div class="container-fluid">
             <div class="row ">
                 <div class="col ">
-                    <h4 class="record-title">User</h4>
+                    <h4 class="record-title">Akun Staf</h4>
                 </div>
                 <div class="col-sm-3 ">
                     <?php if ($can_add) { ?>
                     <a  class="btn btn btn-primary my-1" href="<?php print_link('user/add'); ?>">
                         <i class="fa fa-plus"></i>                              
-                        Add New User 
+                        Tambah Kasir
                     </a>
                     <?php } ?>
                 </div>
@@ -119,7 +119,7 @@ $show_pagination = $this->show_pagination;
                                                 <th  class="td-id_user"> Id User</th>
                                                 <th  class="td-nama"> Nama</th>
                                                 <th  class="td-email"> Email</th>
-                                                <th  class="td-role"> Role</th>
+                                                <th  class="td-role"> Status</th>
                                                 <th class="td-btn"></th>
                                             </tr>
                                         </thead>
@@ -136,12 +136,14 @@ $show_pagination = $this->show_pagination;
                                             <tr>
                                                 <?php if ($can_delete) { ?>
                                                 <th class=" td-checkbox">
+                                                    <?php if (strtolower($data['role']) !== 'owner') { ?>
                                                     <label class="custom-control custom-checkbox custom-control-inline">
                                                         <input class="optioncheck custom-control-input" name="optioncheck[]" value="<?php echo xssafe(
                                                             $data['id_user']
                                                         ); ?>" type="checkbox" />
                                                             <span class="custom-control-label"></span>
                                                         </label>
+                                                    <?php } ?>
                                                     </th>
                                                     <?php } ?>
                                                     <th class="td-sno"><?php echo $counter; ?></th>
@@ -171,26 +173,10 @@ $show_pagination = $this->show_pagination;
                                                         "mailto:$data[email]"
                                                     ); ?>"><?php echo xssafe($data['email']); ?></a></td>
                                                     <td class="td-role">
-                                                        <span <?php if (
-                                                            $can_edit
-                                                        ) { ?> data-source='<?php echo json_encode_quote(
-     Menu::$role
- ); ?>' 
-                                                            data-value="<?php echo xssafe($data['role']); ?>"
-                                                            data-pk="<?php echo xssafe($data['id_user']); ?>"
-                                                            data-url="<?php print_link(
-                                                                'user/editfield/' . urlencode($data['id_user'])
-                                                            ); ?>" 
-                                                            data-name="role" 
-                                                            data-title="Select a value ..." 
-                                                            data-placement="left" 
-                                                            data-toggle="click" 
-                                                            data-type="select" 
-                                                            data-mode="popover" 
-                                                            data-showbuttons="left" 
-                                                            class="is-editable" <?php } ?>>
-                                                            <?php echo xssafe($data['role']); ?>
-                                                        </span>
+                                                        <?php echo !isset($data['aktif']) || (int) $data['aktif'] === 1
+                                                            ? '<span class="badge badge-success">Aktif</span>'
+                                                            : '<span class="badge badge-secondary">Nonaktif</span>'; ?>
+                                                        <small class="text-muted ml-1"><?php echo xssafe($data['role']); ?></small>
                                                     </td>
                                                     <th class="td-btn">
                                                         <?php if ($can_view) { ?>
@@ -200,18 +186,24 @@ $show_pagination = $this->show_pagination;
                                                             <i class="fa fa-eye"></i> View
                                                         </a>
                                                         <?php } ?>
-                                                        <?php if ($can_edit) { ?>
+                                                        <?php if ($can_edit && strtolower($data['role']) !== 'owner') { ?>
                                                         <a class="btn btn-sm btn-info has-tooltip" title="Edit This Record" href="<?php print_link(
                                                             "user/edit/$rec_id"
                                                         ); ?>">
                                                             <i class="fa fa-edit"></i> Edit
                                                         </a>
+                                                            <?php if (strtolower($data['role']) === 'kasir') { ?>
+                                                            <a class="btn btn-sm btn-secondary" title="Ganti password Kasir" href="<?php print_link("user/reset_password/$rec_id"); ?>"><i class="fa fa-key"></i> Ganti Password</a>
+                                                            <?php } ?>
                                                         <?php } ?>
                                                         <?php if ($can_delete) { ?>
-                                                        <a class="btn btn-sm btn-danger has-tooltip record-delete-btn" title="Delete this record" href="<?php print_link("user/delete/$rec_id/?csrf_token=$csrf_token&redirect=$current_page"); ?>" data-prompt-msg="Are you sure you want to delete this record?" data-display-style="modal">
-                                                            <i class="fa fa-times"></i>
-                                                            Delete
-                                                        </a>
+                                                            <?php if (strtolower($data['role']) === 'owner') { ?>
+                                                            <span class="badge badge-info">Owner utama</span>
+                                                            <?php } elseif (!isset($data['aktif']) || (int) $data['aktif'] === 1) { ?>
+                                                            <a class="btn btn-sm btn-warning has-tooltip record-delete-btn" title="Nonaktifkan akun" href="<?php print_link("user/delete/$rec_id/?csrf_token=$csrf_token&redirect=$current_page"); ?>" data-prompt-msg="Nonaktifkan akun Kasir ini? Riwayat transaksi tetap disimpan." data-display-style="modal"><i class="fa fa-user-times"></i> Nonaktifkan</a>
+                                                            <?php } elseif (strtolower($data['role']) === 'kasir') { ?>
+                                                            <a class="btn btn-sm btn-success" title="Aktifkan akun" href="<?php print_link("user/activate/$rec_id/?csrf_token=$csrf_token"); ?>"><i class="fa fa-user-plus"></i> Aktifkan</a>
+                                                            <?php } ?>
                                                         <?php } ?>
                                                     </th>
                                                 </tr>
@@ -235,8 +227,8 @@ $show_pagination = $this->show_pagination;
                                             <div class="col-md-auto justify-content-center">    
                                                 <div class="p-3 d-flex justify-content-between">    
                                                     <?php if ($can_delete) { ?>
-                                                    <button data-prompt-msg="Are you sure you want to delete these records?" data-display-style="modal" data-url="<?php print_link("user/delete/{sel_ids}/?csrf_token=$csrf_token&redirect=$current_page"); ?>" class="btn btn-sm btn-danger btn-delete-selected d-none">
-                                                        <i class="fa fa-times"></i> Delete Selected
+                                                    <button data-prompt-msg="Nonaktifkan akun terpilih? Riwayat transaksi tetap disimpan." data-display-style="modal" data-url="<?php print_link("user/delete/{sel_ids}/?csrf_token=$csrf_token&redirect=$current_page"); ?>" class="btn btn-sm btn-warning btn-delete-selected d-none">
+                                                        <i class="fa fa-user-times"></i> Nonaktifkan
                                                     </button>
                                                     <?php } ?>
                                                     <div class="dropup export-btn-holder mx-1">

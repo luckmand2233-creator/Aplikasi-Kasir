@@ -14,3 +14,85 @@
 [05-Dec-2026 17:20:40 UTC] PHP Deprecated:  Creation of dynamic property Pagination::$route is deprecated in C:\laragon\www\Aplikasi-Kasir\app\views\partials\transaksi_detail\list.php on line 285
 [05-Dec-2026 17:22:47 UTC] PHP Deprecated:  Creation of dynamic property IndexController::$rules_array is deprecated in C:\laragon\www\Aplikasi-Kasir\app\controllers\IndexController.php on line 145
 [05-Dec-2026 17:22:47 UTC] PHP Deprecated:  Creation of dynamic property IndexController::$sanitize_array is deprecated in C:\laragon\www\Aplikasi-Kasir\app\controllers\IndexController.php on line 150
+[05-Dec-2026 18:07:00 UTC] PHP Deprecated:  Creation of dynamic property Pagination::$route is deprecated in C:\laragon\www\Aplikasi-Kasir\app\views\partials\transaksi_detail\list.php on line 285
+[05-Dec-2026 18:17:02 UTC] PHP Deprecated:  Creation of dynamic property Pagination::$route is deprecated in C:\laragon\www\Aplikasi-Kasir\app\views\partials\transaksi\list.php on line 302
+[05-Dec-2026 18:18:05 UTC] PHP Deprecated:  parse_str(): Passing null to parameter #1 ($string) of type string is deprecated in C:\laragon\www\Aplikasi-Kasir\system\BaseView.php on line 448
+[05-Dec-2026 18:18:05 UTC] PHP Deprecated:  parse_str(): Passing null to parameter #1 ($string) of type string is deprecated in C:\laragon\www\Aplikasi-Kasir\system\BaseView.php on line 448
+[05-Dec-2026 18:18:05 UTC] PHP Deprecated:  parse_str(): Passing null to parameter #1 ($string) of type string is deprecated in C:\laragon\www\Aplikasi-Kasir\system\BaseView.php on line 448
+[05-Dec-2026 18:21:05 UTC] PHP Deprecated:  strtolower(): Passing null to parameter #1 ($string) of type string is deprecated in C:\laragon\www\Aplikasi-Kasir\libs\ACL.php on line 117
+[05-Dec-2026 18:21:05 UTC] PHP Deprecated:  strtolower(): Passing null to parameter #1 ($string) of type string is deprecated in C:\laragon\www\Aplikasi-Kasir\libs\ACL.php on line 117
+[05-Dec-2026 18:21:06 UTC] PHP Deprecated:  strtolower(): Passing null to parameter #1 ($string) of type string is deprecated in C:\laragon\www\Aplikasi-Kasir\libs\ACL.php on line 117
+[05-Dec-2026 18:21:06 UTC] PHP Deprecated:  strtolower(): Passing null to parameter #1 ($string) of type string is deprecated in C:\laragon\www\Aplikasi-Kasir\libs\ACL.php on line 117
+[05-Dec-2026 18:23:22 UTC] PHP Deprecated:  strtolower(): Passing null to parameter #1 ($string) of type string is deprecated in C:\laragon\www\Aplikasi-Kasir\libs\ACL.php on line 117
+[05-Dec-2026 18:23:22 UTC] PHP Deprecated:  strtolower(): Passing null to parameter #1 ($string) of type string is deprecated in C:\laragon\www\Aplikasi-Kasir\libs\ACL.php on line 117
+[05-Dec-2026 18:23:24 UTC] PHP Deprecated:  strtolower(): Passing null to parameter #1 ($string) of type string is deprecated in C:\laragon\www\Aplikasi-Kasir\libs\ACL.php on line 117
+[05-Dec-2026 18:23:24 UTC] PHP Deprecated:  strtolower(): Passing null to parameter #1 ($string) of type string is deprecated in C:\laragon\www\Aplikasi-Kasir\libs\ACL.php on line 117
+[05-Dec-2026 18:24:05 UTC] PHP Deprecated:  strtolower(): Passing null to parameter #1 ($string) of type string is deprecated in C:\laragon\www\Aplikasi-Kasir\libs\ACL.php on line 117
+[05-Dec-2026 18:24:05 UTC] PHP Deprecated:  strtolower(): Passing null to parameter #1 ($string) of type string is deprecated in C:\laragon\www\Aplikasi-Kasir\libs\ACL.php on line 117
+[05-Dec-2026 18:24:11 UTC] PHP Deprecated:  strtolower(): Passing null to parameter #1 ($string) of type string is deprecated in C:\laragon\www\Aplikasi-Kasir\libs\ACL.php on line 117
+[05-Dec-2026 18:24:11 UTC] PHP Deprecated:  strtolower(): Passing null to parameter #1 ($string) of type string is deprecated in C:\laragon\www\Aplikasi-Kasir\libs\ACL.php on line 117
+[05-Dec-2026 18:24:57 UTC] PHP Deprecated:  strtolower(): Passing null to parameter #1 ($string) of type string is deprecated in C:\laragon\www\Aplikasi-Kasir\libs\ACL.php on line 117
+[05-Dec-2026 18:24:57 UTC] PHP Deprecated:  strtolower(): Passing null to parameter #1 ($string) of type string is deprecated in C:\laragon\www\Aplikasi-Kasir\libs\ACL.php on line 117
+[05-Dec-2026 18:26:06 UTC] PHP Deprecated:  strtolower(): Passing null to parameter #1 ($string) of type string is deprecated in C:\laragon\www\Aplikasi-Kasir\libs\ACL.php on line 117
+[05-Dec-2026 18:26:06 UTC] PHP Deprecated:  strtolower(): Passing null to parameter #1 ($string) of type string is deprecated in C:\laragon\www\Aplikasi-Kasir\libs\ACL.php on line 117
+[05-Dec-2026 18:26:24 UTC] PHP Deprecated:  strtolower(): Passing null to parameter #1 ($string) of type string is deprecated in C:\laragon\www\Aplikasi-Kasir\libs\ACL.php on line 117
+[05-Dec-2026 18:26:24 UTC] PHP Deprecated:  strtolower(): Passing null to parameter #1 ($string) of type string is deprecated in C:\laragon\www\Aplikasi-Kasir\libs\ACL.php on line 117
+[05-Dec-2026 18:26:49 UTC] PHP Deprecated:  Creation of dynamic property Pagination::$route is deprecated in C:\laragon\www\Aplikasi-Kasir\app\views\partials\transaksi_detail\list.php on line 285
+[05-Dec-2026 18:26:54 UTC] PHP Deprecated:  Creation of dynamic property Pagination::$route is deprecated in C:\laragon\www\Aplikasi-Kasir\app\views\partials\pelanggan\list.php on line 286
+[05-Dec-2026 18:27:03 UTC] PHP Deprecated:  Creation of dynamic property Pagination::$route is deprecated in C:\laragon\www\Aplikasi-Kasir\app\views\partials\transaksi\list.php on line 302
+[05-Dec-2026 18:27:15 UTC] PHP Deprecated:  Creation of dynamic property Pagination::$route is deprecated in C:\laragon\www\Aplikasi-Kasir\app\views\partials\transaksi_detail\list.php on line 285
+[05-Dec-2026 18:27:22 UTC] PHP Deprecated:  Creation of dynamic property Pagination::$route is deprecated in C:\laragon\www\Aplikasi-Kasir\app\views\partials\pelanggan\list.php on line 286
+[05-Dec-2026 18:28:13 UTC] PHP Deprecated:  Creation of dynamic property Pagination::$route is deprecated in C:\laragon\www\Aplikasi-Kasir\app\views\partials\transaksi\list.php on line 302
+[05-Dec-2026 18:48:12 UTC] PHP Deprecated:  Creation of dynamic property Pagination::$route is deprecated in C:\laragon\www\Aplikasi-Kasir\app\views\partials\transaksi\list.php on line 302
+[05-Dec-2026 18:53:48 UTC] PHP Deprecated:  Creation of dynamic property Pagination::$route is deprecated in C:\laragon\www\Aplikasi-Kasir\app\views\partials\user\list.php on line 294
+[05-Dec-2026 18:57:12 UTC] PHP Deprecated:  Creation of dynamic property Pagination::$route is deprecated in C:\laragon\www\Aplikasi-Kasir\app\views\partials\user\list.php on line 294
+[05-Dec-2026 18:57:21 UTC] PHP Deprecated:  Creation of dynamic property UserController::$rules_array is deprecated in C:\laragon\www\Aplikasi-Kasir\app\controllers\UserController.php on line 185
+[05-Dec-2026 18:57:21 UTC] PHP Deprecated:  Creation of dynamic property UserController::$sanitize_array is deprecated in C:\laragon\www\Aplikasi-Kasir\app\controllers\UserController.php on line 188
+[05-Dec-2026 18:57:21 UTC] PHP Deprecated:  Creation of dynamic property Pagination::$route is deprecated in C:\laragon\www\Aplikasi-Kasir\app\views\partials\user\list.php on line 294
+[05-Dec-2026 18:58:17 UTC] PHP Deprecated:  Creation of dynamic property Pagination::$route is deprecated in C:\laragon\www\Aplikasi-Kasir\app\views\partials\user\list.php on line 294
+[05-Dec-2026 18:58:40 UTC] PHP Deprecated:  Creation of dynamic property Pagination::$route is deprecated in C:\laragon\www\Aplikasi-Kasir\app\views\partials\user\list.php on line 294
+[05-Dec-2026 18:58:42 UTC] PHP Warning:  foreach() argument must be of type array|object, string given in C:\laragon\www\Aplikasi-Kasir\app\controllers\Role_permissionsController.php on line 8
+[05-Dec-2026 18:58:44 UTC] PHP Deprecated:  Creation of dynamic property Pagination::$route is deprecated in C:\laragon\www\Aplikasi-Kasir\app\views\partials\user\list.php on line 294
+[05-Dec-2026 19:01:15 UTC] PHP Deprecated:  Creation of dynamic property Pagination::$route is deprecated in C:\laragon\www\Aplikasi-Kasir\app\views\partials\user\list.php on line 294
+[05-Dec-2026 19:01:29 UTC] PHP Deprecated:  Creation of dynamic property Pagination::$route is deprecated in C:\laragon\www\Aplikasi-Kasir\app\views\partials\user\list.php on line 294
+[05-Dec-2026 19:03:05 UTC] PHP Warning:  foreach() argument must be of type array|object, string given in C:\laragon\www\Aplikasi-Kasir\app\controllers\Role_permissionsController.php on line 8
+[05-Dec-2026 19:03:06 UTC] PHP Warning:  foreach() argument must be of type array|object, string given in C:\laragon\www\Aplikasi-Kasir\app\controllers\Role_permissionsController.php on line 8
+[05-Dec-2026 19:03:06 UTC] PHP Warning:  foreach() argument must be of type array|object, string given in C:\laragon\www\Aplikasi-Kasir\app\controllers\Role_permissionsController.php on line 8
+[05-Dec-2026 19:03:20 UTC] PHP Deprecated:  Creation of dynamic property Pagination::$route is deprecated in C:\laragon\www\Aplikasi-Kasir\app\views\partials\user\list.php on line 297
+[05-Dec-2026 19:03:37 UTC] PHP Deprecated:  Creation of dynamic property Pagination::$route is deprecated in C:\laragon\www\Aplikasi-Kasir\app\views\partials\user\list.php on line 297
+[05-Dec-2026 19:03:49 UTC] PHP Deprecated:  Creation of dynamic property Pagination::$route is deprecated in C:\laragon\www\Aplikasi-Kasir\app\views\partials\user\list.php on line 297
+[05-Dec-2026 19:04:10 UTC] PHP Deprecated:  Creation of dynamic property Pagination::$route is deprecated in C:\laragon\www\Aplikasi-Kasir\app\views\partials\transaksi\list.php on line 302
+[05-Dec-2026 19:04:12 UTC] PHP Deprecated:  Creation of dynamic property Pagination::$route is deprecated in C:\laragon\www\Aplikasi-Kasir\app\views\partials\transaksi_detail\list.php on line 285
+[05-Dec-2026 19:04:19 UTC] PHP Deprecated:  htmlspecialchars(): Passing null to parameter #1 ($string) of type string is deprecated in C:\laragon\www\Aplikasi-Kasir\helpers\Functions.php on line 706
+[05-Dec-2026 19:04:53 UTC] PHP Deprecated:  Creation of dynamic property Pagination::$route is deprecated in C:\laragon\www\Aplikasi-Kasir\app\views\partials\user\list.php on line 297
+[05-Dec-2026 19:06:51 UTC] PHP Deprecated:  Creation of dynamic property Pagination::$route is deprecated in C:\laragon\www\Aplikasi-Kasir\app\views\partials\user\list.php on line 297
+[05-Dec-2026 19:08:22 UTC] PHP Deprecated:  Creation of dynamic property Pagination::$route is deprecated in C:\laragon\www\Aplikasi-Kasir\app\views\partials\user\list.php on line 297
+[05-Dec-2026 19:08:25 UTC] PHP Deprecated:  Creation of dynamic property Pagination::$route is deprecated in C:\laragon\www\Aplikasi-Kasir\app\views\partials\user\list.php on line 297
+[05-Dec-2026 19:08:51 UTC] PHP Deprecated:  Creation of dynamic property Pagination::$route is deprecated in C:\laragon\www\Aplikasi-Kasir\app\views\partials\transaksi_detail\list.php on line 285
+[05-Dec-2026 19:09:20 UTC] PHP Deprecated:  Creation of dynamic property Pagination::$route is deprecated in C:\laragon\www\Aplikasi-Kasir\app\views\partials\transaksi\list.php on line 302
+[05-Dec-2026 19:09:45 UTC] PHP Deprecated:  Creation of dynamic property Pagination::$route is deprecated in C:\laragon\www\Aplikasi-Kasir\app\views\partials\transaksi_detail\list.php on line 285
+[05-Dec-2026 19:09:54 UTC] PHP Deprecated:  Creation of dynamic property Pagination::$route is deprecated in C:\laragon\www\Aplikasi-Kasir\app\views\partials\pelanggan\list.php on line 286
+[05-Dec-2026 19:10:22 UTC] PHP Deprecated:  Creation of dynamic property Pagination::$route is deprecated in C:\laragon\www\Aplikasi-Kasir\app\views\partials\transaksi\list.php on line 302
+[05-Dec-2026 19:10:28 UTC] PHP Deprecated:  Creation of dynamic property Pagination::$route is deprecated in C:\laragon\www\Aplikasi-Kasir\app\views\partials\transaksi_detail\list.php on line 285
+[05-Dec-2026 19:11:34 UTC] PHP Deprecated:  Creation of dynamic property Pagination::$route is deprecated in C:\laragon\www\Aplikasi-Kasir\app\views\partials\pelanggan\list.php on line 286
+[05-Dec-2026 19:11:49 UTC] PHP Deprecated:  Creation of dynamic property Pagination::$route is deprecated in C:\laragon\www\Aplikasi-Kasir\app\views\partials\pelanggan\list.php on line 286
+[05-Dec-2026 19:11:55 UTC] PHP Deprecated:  Creation of dynamic property Pagination::$route is deprecated in C:\laragon\www\Aplikasi-Kasir\app\views\partials\transaksi\list.php on line 302
+[05-Dec-2026 19:13:11 UTC] PHP Deprecated:  Creation of dynamic property Pagination::$route is deprecated in C:\laragon\www\Aplikasi-Kasir\app\views\partials\transaksi\list.php on line 302
+[05-Dec-2026 19:13:14 UTC] PHP Deprecated:  Creation of dynamic property Pagination::$route is deprecated in C:\laragon\www\Aplikasi-Kasir\app\views\partials\user\list.php on line 297
+[05-Dec-2026 19:14:38 UTC] PHP Deprecated:  Creation of dynamic property Pagination::$route is deprecated in C:\laragon\www\Aplikasi-Kasir\app\views\partials\user\list.php on line 297
+[05-Dec-2026 19:16:39 UTC] PHP Deprecated:  Creation of dynamic property Pagination::$route is deprecated in C:\laragon\www\Aplikasi-Kasir\app\views\partials\user\list.php on line 297
+[05-Dec-2026 19:18:28 UTC] PHP Deprecated:  Creation of dynamic property Pagination::$route is deprecated in C:\laragon\www\Aplikasi-Kasir\app\views\partials\user\list.php on line 297
+[05-Dec-2026 19:18:36 UTC] PHP Deprecated:  Creation of dynamic property Pagination::$route is deprecated in C:\laragon\www\Aplikasi-Kasir\app\views\partials\transaksi\list.php on line 302
+[05-Dec-2026 19:19:10 UTC] PHP Deprecated:  Creation of dynamic property Pagination::$route is deprecated in C:\laragon\www\Aplikasi-Kasir\app\views\partials\pelanggan\list.php on line 286
+[05-Dec-2026 19:19:19 UTC] PHP Deprecated:  Creation of dynamic property Pagination::$route is deprecated in C:\laragon\www\Aplikasi-Kasir\app\views\partials\transaksi\list.php on line 302
+[05-Dec-2026 19:21:06 UTC] PHP Deprecated:  Creation of dynamic property Pagination::$route is deprecated in C:\laragon\www\Aplikasi-Kasir\app\views\partials\user\list.php on line 297
+[05-Dec-2026 19:22:19 UTC] PHP Deprecated:  Creation of dynamic property Pagination::$route is deprecated in C:\laragon\www\Aplikasi-Kasir\app\views\partials\user\list.php on line 299
+[05-Dec-2026 19:22:46 UTC] PHP Deprecated:  Creation of dynamic property Pagination::$route is deprecated in C:\laragon\www\Aplikasi-Kasir\app\views\partials\user\list.php on line 301
+[05-Dec-2026 19:24:42 UTC] PHP Deprecated:  Creation of dynamic property Pagination::$route is deprecated in C:\laragon\www\Aplikasi-Kasir\app\views\partials\user\list.php on line 301
+[05-Dec-2026 19:24:43 UTC] PHP Deprecated:  Creation of dynamic property Pagination::$route is deprecated in C:\laragon\www\Aplikasi-Kasir\app\views\partials\user\list.php on line 301
+[05-Dec-2026 19:25:04 UTC] PHP Deprecated:  Creation of dynamic property Pagination::$route is deprecated in C:\laragon\www\Aplikasi-Kasir\app\views\partials\transaksi\list.php on line 302
+[05-Dec-2026 19:25:11 UTC] PHP Deprecated:  Creation of dynamic property Pagination::$route is deprecated in C:\laragon\www\Aplikasi-Kasir\app\views\partials\transaksi_detail\list.php on line 285
+[05-Dec-2026 19:27:03 UTC] PHP Deprecated:  Creation of dynamic property Pagination::$route is deprecated in C:\laragon\www\Aplikasi-Kasir\app\views\partials\pelanggan\list.php on line 286
+[05-Dec-2026 19:27:11 UTC] PHP Deprecated:  Creation of dynamic property Pagination::$route is deprecated in C:\laragon\www\Aplikasi-Kasir\app\views\partials\transaksi\list.php on line 302
+[07-Dec-2026 14:42:21 UTC] PHP Deprecated:  Creation of dynamic property Pagination::$route is deprecated in C:\laragon\www\Aplikasi-Kasir\app\views\partials\user\list.php on line 301
+[07-Dec-2026 14:42:27 UTC] PHP Deprecated:  Creation of dynamic property Pagination::$route is deprecated in C:\laragon\www\Aplikasi-Kasir\app\views\partials\pelanggan\list.php on line 286

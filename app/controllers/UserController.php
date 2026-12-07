@@ -21,7 +21,11 @@ class UserController extends SecureController
         $request = $this->request;
         $db = $this->GetModel();
         $tablename = $this->tablename;
-        $fields = ['id_user', 'nama', 'email', 'role'];
+        $fields = ['id_user', 'nama', 'email', 'role', 'aktif'];
+        // The retired customer portal accounts are disabled and are not staff.
+        // Keep their rows in the database for historical references, but omit
+        // them from the Owner's staff management screen.
+        $db->where('user.role', ['Owner', 'Kasir'], 'in');
         $pagination = $this->get_pagination(MAX_RECORD_COUNT); // get current pagination e.g array(page_number, page_limit)
         //search table record
         if (!empty($request->search)) {
@@ -116,7 +120,7 @@ class UserController extends SecureController
             $tablename = $this->tablename;
             $request = $this->request;
             //fillable fields
-            $fields = $this->fields = ['nama', 'email', 'role', 'password'];
+            $fields = $this->fields = ['nama', 'email', 'password'];
             $postdata = $this->format_request_data($formdata);
             $cpassword = $postdata['confirm_password'] ?? '';
             $password = $postdata['password'] ?? '';
@@ -126,19 +130,17 @@ class UserController extends SecureController
             $this->rules_array = [
                 'nama' => 'required',
                 'email' => 'required|valid_email',
-                'role' => 'required',
                 'password' => 'required|min_len,6'
             ];
             $this->sanitize_array = [
                 'nama' => 'sanitize_string',
                 'email' => 'sanitize_string',
-                'role' => 'sanitize_string'
             ];
             $this->filter_vals = true; //set whether to remove empty fields
             $modeldata = $this->modeldata = $this->validate_form($postdata);
-            if (isset($modeldata['role']) && !in_array($modeldata['role'], array_column(Menu::$role, 'value'), true)) {
-                $this->view->page_error[] = 'Role tidak valid';
-            }
+            // Staff accounts created here always receive the Kasir role.
+            $modeldata['role'] = 'Kasir';
+            $modeldata['aktif'] = 1;
             $password_text = $modeldata['password'] ?? '';
             //update modeldata with the password hash
             $modeldata['password'] = $this->modeldata['password'] = password_hash($password_text, PASSWORD_DEFAULT);
@@ -181,21 +183,16 @@ class UserController extends SecureController
         $tablename = $this->tablename;
         //editable fields
         $fields = ['id_user', 'nama', 'role'];
-        $this->fields = ['nama', 'role'];
+        $this->fields = ['nama'];
         if ($formdata) {
             $postdata = $this->format_request_data($formdata);
             $this->rules_array = [
                 'nama' => 'required',
-                'role' => 'required'
             ];
             $this->sanitize_array = [
                 'nama' => 'sanitize_string',
-                'role' => 'sanitize_string'
             ];
             $modeldata = $this->modeldata = $this->validate_form($postdata);
-            if (isset($modeldata['role']) && !in_array($modeldata['role'], array_column(Menu::$role, 'value'), true)) {
-                $this->view->page_error[] = 'Role tidak valid';
-            }
             //Check if Duplicate Record Already Exit In The Database
             if (isset($modeldata['nama'])) {
                 $db->where('nama', $modeldata['nama'])->where('id_user', $rec_id, '!=');
@@ -243,8 +240,8 @@ class UserController extends SecureController
         $this->rec_id = $rec_id;
         $tablename = $this->tablename;
         //editable fields
-        $fields = ['id_user', 'nama', 'role'];
-        $this->fields = ['nama', 'role'];
+        $fields = ['id_user', 'nama'];
+        $this->fields = ['nama'];
         $page_error = null;
         if ($formdata) {
             $postdata = [];
@@ -254,16 +251,15 @@ class UserController extends SecureController
             $postdata = $this->format_request_data($postdata);
             $this->rules_array = [
                 'nama' => 'required',
-                'role' => 'required'
             ];
             $this->sanitize_array = [
                 'nama' => 'sanitize_string',
-                'role' => 'sanitize_string'
             ];
             $this->filter_rules = true; //filter validation rules by excluding fields not in the formdata
             $modeldata = $this->modeldata = $this->validate_form($postdata);
-            if (isset($modeldata['role']) && !in_array($modeldata['role'], array_column(Menu::$role, 'value'), true)) {
-                $this->view->page_error[] = 'Role tidak valid';
+            if ($fieldname !== 'nama') {
+                render_error('Field ini tidak dapat diubah di halaman pengguna.');
+                return null;
             }
             //Check if Duplicate Record Already Exit In The Database
             if (isset($modeldata['nama'])) {
@@ -307,16 +303,80 @@ class UserController extends SecureController
         $db = $this->GetModel();
         $tablename = $this->tablename;
         $this->rec_id = $rec_id;
-        //form multiple delete, split record id separated by comma into array
+        // Keep account rows referenced by transaction/audit history. This action
+        // is a deactivation, never a physical delete.
         $arr_rec_id = array_map('trim', explode(',', $rec_id));
-        $db->where('user.id_user', $arr_rec_id, 'in');
-        $bool = $db->delete($tablename);
+        $active_user = get_session('user_data');
+        $active_id = !empty($active_user['id_user']) ? (int) $active_user['id_user'] : 0;
+        $arr_rec_id = array_values(array_filter($arr_rec_id, function ($id) use ($active_id) {
+            return ctype_digit((string) $id) && (int) $id !== $active_id;
+        }));
+        if (!$arr_rec_id) {
+            $this->set_flash_msg('Akun yang sedang digunakan tidak dapat dinonaktifkan.', 'warning');
+            return $this->redirect('user');
+        }
+        $db->where('user.id_user', $arr_rec_id, 'in')->where('role', 'Owner', '!=');
+        $bool = $db->update($tablename, ['aktif' => 0, 'login_session_key' => null]);
         if ($bool) {
-            $this->set_flash_msg('Record deleted successfully', 'success');
+            $this->set_flash_msg('Akun Kasir berhasil dinonaktifkan. Riwayat tetap tersimpan.', 'success');
         } elseif ($db->getLastError()) {
             $page_error = $db->getLastError();
             $this->set_flash_msg($page_error, 'danger');
         }
         return $this->redirect('user');
+    }
+
+    /** Reactivate a previously disabled Kasir account. */
+    function activate($rec_id = null)
+    {
+        Csrf::cross_check();
+        $id = (int) $rec_id;
+        if ($id < 1) {
+            $this->set_flash_msg('Akun tidak valid.', 'danger');
+            return $this->redirect('user');
+        }
+        $db = $this->GetModel();
+        $db->where('id_user', $id)->where('role', 'Kasir');
+        $updated = $db->update($this->tablename, ['aktif' => 1]);
+        $this->set_flash_msg($updated ? 'Akun Kasir diaktifkan kembali.' : 'Akun tidak ditemukan atau bukan Kasir.', $updated ? 'success' : 'warning');
+        return $this->redirect('user');
+    }
+
+    /** Set a new password for an employee who cannot sign in. */
+    function reset_password($rec_id = null, $formdata = null)
+    {
+        $id = (int) $rec_id;
+        $db = $this->GetModel();
+        $db->where('id_user', $id)->where('role', 'Kasir');
+        $staff = $db->getOne($this->tablename, ['id_user', 'nama', 'email', 'role', 'aktif']);
+        if (!$staff) {
+            $this->set_flash_msg('Akun Kasir tidak ditemukan.', 'warning');
+            return $this->redirect('user');
+        }
+
+        if ($formdata) {
+            Csrf::cross_check();
+            $password = $formdata['password'] ?? '';
+            $confirmation = $formdata['confirm_password'] ?? '';
+            if (!is_string($password) || strlen($password) < 8) {
+                $this->set_page_error('Password baru minimal 8 karakter.');
+            } elseif (!is_string($confirmation) || !hash_equals($password, $confirmation)) {
+                $this->set_page_error('Konfirmasi password tidak sama.');
+            } else {
+                $db->where('id_user', $id)->where('role', 'Kasir');
+                $updated = $db->update($this->tablename, [
+                    'password' => password_hash($password, PASSWORD_DEFAULT),
+                    'login_session_key' => null
+                ]);
+                if ($updated) {
+                    $this->set_flash_msg('Password akun ' . $staff['nama'] . ' berhasil diganti.', 'success');
+                    return $this->redirect('user');
+                }
+                $this->set_page_error('Password gagal diperbarui. Silakan coba lagi.');
+            }
+        }
+
+        $this->view->page_title = 'Ganti Password Kasir';
+        return $this->render_view('user/reset_password.php', $staff);
     }
 }

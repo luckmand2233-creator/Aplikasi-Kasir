@@ -25,7 +25,7 @@ $page_title = $this->get_page_title();
   ?>
 				<?php
     Html::page_css('bootstrap-theme-pulse-blue.css');
-    Html::page_css('custom-style.css');
+    Html::page_css('custom-style.css?v=20261206-nav3');
     ?>
 		<?php
   Html::page_css('flatpickr.min.css');

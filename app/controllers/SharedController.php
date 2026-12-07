@@ -39,9 +39,18 @@ class SharedController extends BaseController
     function transaksi_detail_id_barang_option_list()
     {
         $db = $this->GetModel();
-        $sqltext = "SELECT id_barang AS value, CONCAT(nama_barang, ' (stok: ', stok, ')') AS label FROM barang WHERE stok > 0 ORDER BY nama_barang ASC";
+        $sqltext = 'SELECT id_barang AS value, nama_barang, stok, harga_barang AS harga '
+            . 'FROM barang WHERE stok > 0 ORDER BY nama_barang ASC';
         $queryparams = null;
         $arr = $db->rawQuery($sqltext, $queryparams);
+        if (!is_array($arr)) {
+            return [];
+        }
+        foreach ($arr as &$item) {
+            $item['label'] = $item['nama_barang'] . ' — Rp ' . number_format((float) $item['harga'], 0, ',', '.')
+                . ' (stok: ' . (int) $item['stok'] . ')';
+        }
+        unset($item);
         return $arr;
     }
 

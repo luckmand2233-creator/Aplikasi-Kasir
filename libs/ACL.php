@@ -1,88 +1,27 @@
 <?php
-/**
- * Page Access Control
- * @category  RBAC Helper
- */
+/** Role based access for the internal cashier application. */
 defined('ROOT') or exit('No direct script access allowed');
 class ACL
 {
-    /**
-     * Array of user roles and page access
-     * Use "*" to grant all access right to particular user role
-     * @var array
-     */
     public static $role_pages = [
-        'karyawan' => [
-            'kategori' => ['list', 'add', 'edit', 'delete'],
+        // Owner is responsible for store configuration and user access.
+        'owner' => '*',
+        // Cashiers can serve customers and record stock movements, but cannot
+        // manage users/roles or remove posted sales and master data.
+        'kasir' => [
+            'kategori' => ['list', 'view'],
             'log_stok' => ['list', 'add'],
-            'rekap_penjualan' => ['list'],
-            'notifikasi' => ['list', 'read', 'promo'],
-            'keluhan' => ['list', 'update'],
-            'pelanggan_akun' => ['list', 'add'],
-            'role_permissions' => ['list'],
-            'roles' => ['list', 'view'],
-            'produk' => ['list', 'view', 'add', 'edit', 'delete'],
-            'barang' => ['list', 'view', 'add', 'edit', 'editfield', 'delete', 'import_data'],
-            'pelanggan' => ['list', 'view', 'add', 'edit', 'editfield', 'delete', 'import_data'],
-            'transaksi' => ['list', 'view', 'add', 'edit', 'editfield', 'update_status', 'delete', 'import_data'],
-            'transaksi_detail' => ['list', 'view', 'edit', 'editfield', 'delete', 'import_data'],
-            'user' => [
-                'list',
-                'view',
-                'userregister',
-                'accountedit',
-                'accountview',
-                'add',
-                'edit',
-                'editfield',
-                'delete',
-                'import_data'
-            ]
-        ],
-
-        'operasional' => [
-            'kategori' => ['list', 'add', 'edit', 'delete'],
-            'log_stok' => ['list', 'add'],
-            'rekap_penjualan' => ['list'],
-            'notifikasi' => ['list', 'read', 'promo'],
-            'keluhan' => ['list', 'update'],
-            'pelanggan_akun' => ['list', 'add'],
-            'role_permissions' => ['list'],
-            'roles' => ['list', 'view'],
-            'produk' => ['list', 'view', 'add', 'edit', 'delete'],
-            'barang' => ['list', 'view', 'add', 'edit', 'editfield', 'delete', 'import_data'],
-            'pelanggan' => ['list', 'view'],
-            'transaksi' => ['list', 'view', 'add', 'update_status'],
-            'transaksi_detail' => ['list', 'view'],
-            'user' => ['list', 'view']
-        ],
-
-        // Customers see only their linked orders and may submit their own requests.
-        'pelanggan' => [
             'produk' => ['list', 'view'],
-            'pesanan' => ['list', 'add', 'update', 'remove', 'checkout'],
-            'transaksi_saya' => ['list'],
-            'profil_saya' => ['list', 'update'],
-            'notifikasi' => ['list', 'read'],
-            'keluhan' => ['list', 'add']
-        ]
+            'barang' => ['list', 'view'],
+            'pelanggan' => ['list', 'view', 'add', 'edit'],
+            'transaksi' => ['list', 'view', 'add'],
+            'transaksi_detail' => ['list', 'view']
+        ],
     ];
 
-    /**
-     * Current user role name
-     * @var string
-     */
     public static $user_role = null;
+    public static $exclude_page_check = ['', 'index', 'home', 'account', 'info'];
 
-    /**
-     * pages to Exclude From Access Validation Check
-     * @var array
-     */
-    public static $exclude_page_check = ['', 'index', 'home', 'account', 'info', 'masterdetail'];
-
-    /**
-     * Init page properties
-     */
     public function __construct()
     {
         if (!empty(USER_ROLE)) {
@@ -90,61 +29,56 @@ class ACL
         }
     }
 
-    /**
-     * Check page path against user role permissions
-     * if user has access return AUTHORIZED
-     * if user has NO access return UNAUTHORIZED
-     * if user has NO role return NO_ROLE
-     * @return string
-     */
     public static function GetPageAccess($path)
     {
-        $rp = self::$role_pages;
-        if ($rp == '*') {
-            return AUTHORIZED; // Grant access to any user
-        } else {
-            $path = strtolower(trim($path, '/'));
-
-            $arr_path = explode('/', $path);
-            $page = strtolower($arr_path[0]);
-
-            //If user is accessing excluded access contrl pages
-            if (in_array($page, self::$exclude_page_check)) {
-                return AUTHORIZED;
-            }
-
-            $user_data = get_session('user_data');
-            $user_role = strtolower(!empty($user_data['role']) ? $user_data['role'] : USER_ROLE);
-            // Admin adalah nama role yang dipilih di halaman login; haknya
-            // mengikuti role staf yang sudah digunakan aplikasi.
-            if ($user_role === 'admin') {
-                $user_role = 'karyawan';
-            }
-            if (array_key_exists($user_role, $rp)) {
-                $action = !empty($arr_path[1]) ? $arr_path[1] : 'list';
-                if ($action == 'index') {
-                    $action = 'list';
-                }
-                //Check if user have access to all pages or user have access to all page actions
-                if ($rp[$user_role] == '*' || (!empty($rp[$user_role][$page]) && $rp[$user_role][$page] == '*')) {
-                    return AUTHORIZED;
-                } else {
-                    if (!empty($rp[$user_role][$page]) && in_array($action, $rp[$user_role][$page])) {
-                        return AUTHORIZED;
-                    }
-                }
-                return FORBIDDEN;
-            } else {
-                //User does not have any role.
-                return NOROLE;
-            }
+        $path = strtolower(trim($path, '/'));
+        $segments = explode('/', $path);
+        $page = strtolower($segments[0]);
+        if (in_array($page, self::$exclude_page_check, true)) {
+            return AUTHORIZED;
         }
+
+        $user_data = get_session('user_data');
+        $role = strtolower(trim((string) (!empty($user_data['role']) ? $user_data['role'] : USER_ROLE)));
+        // Gracefully map the legacy administrator role while old rows migrate.
+        if ($role === 'admin') {
+            $role = 'owner';
+        }
+        if (in_array($role, ['karyawan', 'operasional'], true)) {
+            $role = 'kasir';
+        }
+        // Customer self-service and complaint pages are retired. Buyer records
+        // remain available to staff through the cashier's Pelanggan module.
+        if (in_array($page, ['pesanan', 'transaksi_saya', 'profil_saya', 'pelanggan_akun', 'keluhan'], true)) {
+            return FORBIDDEN;
+        }
+        // Master/detail is a generic renderer; keep it Owner-only so a staff
+        // member cannot choose another module's view through URL parameters.
+        if ($page === 'masterdetail') {
+            return $role === 'owner' ? AUTHORIZED : FORBIDDEN;
+        }
+        // Posted sales and stock movement logs are audit records, not deletable.
+        $requested_action = strtolower($segments[1] ?? 'list');
+        if (in_array($page . '/' . $requested_action, ['transaksi/delete', 'transaksi_detail/delete', 'log_stok/delete'], true)) {
+            return FORBIDDEN;
+        }
+        if (!array_key_exists($role, self::$role_pages)) {
+            return NOROLE;
+        }
+        if (self::$role_pages[$role] === '*') {
+            return AUTHORIZED;
+        }
+        $action = !empty($segments[1]) ? strtolower($segments[1]) : 'list';
+        if ($action === 'index') {
+            $action = 'list';
+        }
+        $permissions = self::$role_pages[$role];
+        if (isset($permissions[$page]) && ($permissions[$page] === '*' || in_array($action, $permissions[$page], true))) {
+            return AUTHORIZED;
+        }
+        return FORBIDDEN;
     }
 
-    /**
-     * Check if user role has access to a page
-     * @return Bool
-     */
     public static function is_allowed($path)
     {
         return self::GetPageAccess($path) == AUTHORIZED;

@@ -33,7 +33,7 @@ $can_order_product = ACL::is_allowed('pesanan/add');
                         <form class="d-inline-flex align-items-center" method="post" action="<?php print_link('pesanan/add?csrf_token=' . Csrf::$token); ?>">
                             <input type="hidden" name="id_barang" value="<?php echo (int) $record['id_barang']; ?>" />
                             <input class="form-control form-control-sm mr-1" style="width: 72px" type="number" name="jumlah" min="1" max="1000" value="1" aria-label="Jumlah <?php echo xssafe($record['nama_barang']); ?>" />
-                            <button class="btn btn-sm btn-primary" type="submit">Pesan</button>
+                            <button class="btn btn-sm btn-primary" type="submit" title="Tambahkan ke keranjang"><i class="fa fa-cart-plus" aria-hidden="true"></i> Tambah</button>
                         </form>
                     <?php } elseif ($can_order_product) { ?><span class="text-muted">Stok habis</span><?php } ?>
                     <?php if ($can_edit_product) { ?><a class="btn btn-sm btn-info" href="<?php print_link('produk/edit/' . (int) $record['id_barang']); ?>"><i class="fa fa-edit"></i> Edit</a><?php } ?>

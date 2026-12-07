@@ -18,6 +18,10 @@ class FilehelperController extends BaseController
             render_error('Authentication required', 401);
             return;
         }
+        if (!ACL::is_allowed('user/list')) {
+            render_error('Fitur unggah file hanya tersedia untuk Owner.', 403);
+            return;
+        }
         if (!empty($this->post->fieldname)) {
             // Get Upload field name from post request
             $fieldname = $this->post->fieldname;
@@ -60,6 +64,10 @@ class FilehelperController extends BaseController
     {
         if (!user_login_status()) {
             render_error('Authentication required', 401);
+            return;
+        }
+        if (!ACL::is_allowed('user/list')) {
+            render_error('Fitur penghapusan file hanya tersedia untuk Owner.', 403);
             return;
         }
         if (!empty($this->post->filepath)) {

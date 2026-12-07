@@ -11,6 +11,7 @@ $page_element_id = 'view-page-' . random_str();
 $current_page = $this->set_current_page_link();
 $csrf_token = Csrf::$token; //Page Data Information from Controller
 $data = $this->view_data; //$rec_id = $data['__tableprimarykey'];
+$can_delete = $can_delete && strtolower((string) ($data['role'] ?? '')) !== 'owner';
 $page_id = $this->route->page_id; //Page id from url
 $view_title = $this->view_title;
 $show_header = $this->show_header;

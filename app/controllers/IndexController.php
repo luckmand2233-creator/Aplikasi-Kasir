@@ -19,11 +19,11 @@ class IndexController extends BaseController
         if (user_login_status() == true) {
             $this->redirect(HOME_PAGE);
         } else {
-            $this->view->page_title = SITE_NAME;
-            $this->render_view('index/index.php');
+            $this->view->page_title = 'Masuk - ' . SITE_NAME;
+            $this->render_view('index/login.php');
         }
     }
-    private function login_user($username, $password_text, $rememberme = false, $login_as = null)
+    private function login_user($username, $password_text, $rememberme = false)
     {
         $db = $this->GetModel();
         $username = sanitize_request_value($username);
@@ -37,12 +37,15 @@ class IndexController extends BaseController
             $this->modeldata['password'] = $password_hash; //update the modeldata with the password hash
             if (password_verify($password_text, $password_hash)) {
                 $stored_role = strtolower(trim((string) ($user['role'] ?? '')));
-                $role_matches = $login_as === 'pelanggan'
-                    ? $stored_role === 'pelanggan'
-                    : ($login_as === 'admin' && in_array($stored_role, ['admin', 'karyawan', 'operasional'], true));
-                if (!$role_matches) {
-                    return $this->login_fail('Pilihan role tidak sesuai dengan akun ini.');
+                if (isset($user['aktif']) && (int) $user['aktif'] !== 1) {
+                    return $this->login_fail('Akun ini sudah dinonaktifkan. Hubungi pemilik toko.');
                 }
+                // Customer records remain attached to sales, but customer portal
+                // accounts are not permitted to sign into the cashier system.
+                if ($stored_role === 'pelanggan' || !in_array($stored_role, ['owner', 'admin', 'kasir', 'karyawan', 'operasional'], true)) {
+                    return $this->login_fail('Akun ini tidak memiliki akses kasir. Hubungi pemilik toko.');
+                }
+                $user['role'] = in_array($stored_role, ['owner', 'admin'], true) ? 'Owner' : 'Kasir';
                 $user = array_intersect_key($user, array_flip(['id_user', 'nama', 'email', 'role']));
                 session_regenerate_id(true);
                 set_session('user_data', $user); // Set active user data in a sessions
@@ -92,21 +95,20 @@ class IndexController extends BaseController
      */
     function login($formdata = null)
     {
+        $this->view->page_title = 'Masuk - ' . SITE_NAME;
         if ($formdata) {
             $modeldata = $this->modeldata = $formdata;
             $username = $modeldata['username'] ?? '';
             $password = $modeldata['password'] ?? '';
-            $login_as = $modeldata['login_as'] ?? '';
-            if (!is_string($username) || !is_string($password) || trim($username) === '' || $password === '' ||
-                !is_string($login_as) || !in_array($login_as, ['admin', 'pelanggan'], true)) {
+            if (!is_string($username) || !is_string($password) || trim($username) === '' || $password === '') {
                 return $this->login_fail('Username or password not correct');
             }
             $username = trim($username);
             $rememberme = !empty($modeldata['rememberme']) ? $modeldata['rememberme'] : false;
-            $this->login_user($username, $password, $rememberme, $login_as);
+            $this->login_user($username, $password, $rememberme);
         } else {
-            $this->set_page_error('Invalid request');
-            $this->render_view('index/login.php');
+            $this->view->page_title = 'Masuk - ' . SITE_NAME;
+            return $this->render_view('index/login.php');
         }
     }
     /**
@@ -116,94 +118,9 @@ class IndexController extends BaseController
      */
     function register($formdata = null)
     {
-        if ($formdata) {
-            $request = $this->request;
-            $db = $this->GetModel();
-            $tablename = $this->tablename;
-            $fields = $this->fields = ['nama', 'email', 'password']; // role is validated separately below
-            $postdata = $this->format_request_data($formdata);
-            $cpassword = $postdata['confirm_password'] ?? '';
-            $password = $postdata['password'] ?? '';
-            $requested_role = isset($formdata['role']) && is_string($formdata['role'])
-                ? strtolower(trim($formdata['role']))
-                : '';
-            $invite_code = isset($formdata['kode_karyawan']) && is_string($formdata['kode_karyawan'])
-                ? trim($formdata['kode_karyawan'])
-                : '';
-            if ($cpassword != $password) {
-                $this->view->page_error[] = 'Your password confirmation is not consistent';
-            }
-            if (!in_array($requested_role, ['pelanggan', 'karyawan'], true)) {
-                $this->view->page_error[] = 'Silakan pilih role pendaftaran yang valid.';
-            } elseif ($requested_role === 'karyawan') {
-                $employee_invite_code = getenv('KASIR_KARYAWAN_INVITE_CODE');
-                if (!is_string($employee_invite_code) || $employee_invite_code === '' ||
-                    $invite_code === '' || !hash_equals($employee_invite_code, $invite_code)) {
-                    $this->view->page_error[] = 'Kode undangan Karyawan tidak valid.';
-                }
-            }
-            $this->rules_array = [
-                'nama' => 'required',
-                'email' => 'required|valid_email',
-                'password' => 'required|min_len,6'
-            ];
-            $this->sanitize_array = [
-                'nama' => 'sanitize_string',
-                'email' => 'sanitize_string'
-            ];
-            $this->filter_vals = true; //set whether to remove empty fields
-            $modeldata = $this->modeldata = $this->validate_form($postdata);
-            $modeldata['role'] = $requested_role === 'karyawan' ? 'Karyawan' : 'Pelanggan';
-            $password_text = $modeldata['password'] ?? '';
-            //update modeldata with the password hash
-            $modeldata['password'] = $this->modeldata['password'] = password_hash($password_text, PASSWORD_DEFAULT);
-            if (isset($modeldata['nama'])) {
-                $db->where('nama', $modeldata['nama']);
-                if ($db->has($tablename)) {
-                    $this->view->page_error[] = $modeldata['nama'] . ' Already exist!';
-                }
-            }
-            if (isset($modeldata['email'])) {
-                $db->where('email', $modeldata['email']);
-                if ($db->has($tablename)) {
-                    $this->view->page_error[] = $modeldata['email'] . ' Already exist!';
-                }
-            }
-            if ($this->validated()) {
-                $db->startTransaction();
-                try {
-                    $rec_id = $this->rec_id = $db->insert($tablename, $modeldata);
-                    if (!$rec_id) {
-                        throw new RuntimeException('Akun gagal dibuat.');
-                    }
-                    if ($requested_role === 'pelanggan') {
-                        $customer_id = $db->insert('pelanggan', ['nama_pelanggan' => $modeldata['nama']]);
-                        if (!$customer_id || !$db->insert('pelanggan_akun', [
-                            'id_user' => $rec_id,
-                            'id_pelanggan' => $customer_id
-                        ])) {
-                            throw new RuntimeException('Profil pelanggan gagal dibuat.');
-                        }
-                    }
-                    $db->commit();
-                    $this->login_user(
-                        $modeldata['email'],
-                        $password_text,
-                        false,
-                        $requested_role === 'karyawan' ? 'admin' : 'pelanggan'
-                    );
-                    return;
-                } catch (Throwable $e) {
-                    if ($db->transaction) {
-                        $db->rollback();
-                    }
-                    error_log('User registration failed: ' . $e->getMessage());
-                    $this->set_page_error('Pendaftaran gagal disimpan. Coba lagi atau hubungi administrator.');
-                }
-            }
-        }
-        $page_title = $this->view->page_title = 'Add New User';
-        return $this->render_view('index/register.php');
+        // Account creation is an Owner-only task in this cashier application.
+        $this->set_flash_msg('Pendaftaran mandiri ditutup. Minta Owner membuatkan akun Kasir.', 'warning');
+        return $this->redirect('index');
     }
     /**
      * Logout Action

@@ -15,7 +15,7 @@ $redirect_to = $this->redirect_to;
         <div class="container">
             <div class="row ">
                 <div class="col ">
-                    <h4 class="record-title">Add New Transaksi</h4>
+                    <h4 class="record-title">Transaksi Baru</h4>
                 </div>
             </div>
         </div>
@@ -34,7 +34,7 @@ $redirect_to = $this->redirect_to;
                                 <div class="form-group ">
                                     <div class="row">
                                         <div class="col-sm-4">
-                                            <label class="control-label" for="id_pelanggan">Id Pelanggan <span class="text-danger">*</span></label>
+                                            <label class="control-label" for="id_pelanggan">Pelanggan <span class="text-danger">*</span></label>
                                         </div>
                                         <div class="col-sm-8">
                                             <div class="">
@@ -87,14 +87,17 @@ $redirect_to = $this->redirect_to;
                                     </div>
                                 </div>
                                 <div class="bg-light p-2 subform">
-                                    <h4 class="record-title">Add New Transaksi Detail</h4>
+                                    <div class="d-flex flex-wrap justify-content-between align-items-center">
+                                        <div><h4 class="record-title mb-1">Barang yang dibeli</h4><small class="text-muted">Tambahkan semua barang pelanggan di sini. Cukup simpan satu transaksi.</small></div>
+                                    </div>
                                     <hr />
                                     <div>
-                                        <table class="table table-striped table-sm" data-maxrow="10" data-minrow="1">
+                                        <table class="table table-striped table-sm" data-maxrow="50" data-minrow="1">
                                             <thead>
                                                 <tr>
-                                                    <th class="bg-light"><label for="id_barang">Id Barang</label></th>
+                                                    <th class="bg-light"><label>Produk</label></th>
                                                     <th class="bg-light"><label for="jumlah">Jumlah</label></th>
+                                                    <th class="bg-light">Subtotal</th>
                                                     <th></th>
                                                 </tr>
                                             </thead>
@@ -122,8 +125,8 @@ $redirect_to = $this->redirect_to;
                                                                             ''
                                                                         );
                                                                         ?>
-                                                                <option <?php echo $selected; ?> value="<?php echo $value; ?>">
-                                                                    <?php echo $label; ?>
+                                                                <option <?php echo $selected; ?> value="<?php echo $value; ?>" data-price="<?php echo xssafe($option['harga'] ?? 0); ?>">
+                                                                    <?php echo xssafe($label); ?>
                                                                 </option>
                                                                 <?php
                                                                     }
@@ -141,6 +144,7 @@ $redirect_to = $this->redirect_to;
 ); ?>" type="number" placeholder="Enter Jumlah" step="1"  required="" name="transaksi_detail[row<?php echo $row; ?>][jumlah]"  class="form-control " />
                                                             </div>
                                                         </td>
+                                                    <td class="text-right font-weight-bold transaction-line-total">Rp 0</td>
                                                         <th class="text-center">
                                                             <button type="button" class="close btn-remove-table-row">&times;</button>
                                                         </th>
@@ -151,7 +155,7 @@ $redirect_to = $this->redirect_to;
                                                     <tr>
                                                         <th colspan="100" class="text-right">
                                                             <?php $template_id = 'table-row-' . random_str(); ?>
-                                                            <button type="button" data-template="#<?php echo $template_id; ?>" class="btn btn-sm btn-light btn-add-table-row"><i class="fa fa-plus"></i></button>
+                                                            <button type="button" data-template="#<?php echo $template_id; ?>" class="btn btn-sm btn-outline-primary btn-add-table-row"><i class="fa fa-plus"></i> Tambah Barang</button>
                                                         </th>
                                                     </tr>
                                                 </tfoot>
@@ -161,8 +165,8 @@ $redirect_to = $this->redirect_to;
                                     <div class="form-group form-submit-btn-holder text-center mt-3">
                                         <div class="form-ajax-status"></div>
                                         <button class="btn btn-primary" type="submit">
-                                            Submit
-                                            <i class="fa fa-send"></i>
+                                            Simpan Transaksi
+                                            <i class="fa fa-check"></i>
                                         </button>
                                     </div>
                                     </form><template id="<?php echo $template_id; ?>">
@@ -187,8 +191,8 @@ $redirect_to = $this->redirect_to;
                                                                 ''
                                                             );
                                                             ?>
-                                                    <option <?php echo $selected; ?> value="<?php echo $value; ?>">
-                                                        <?php echo $label; ?>
+                                                    <option <?php echo $selected; ?> value="<?php echo $value; ?>" data-price="<?php echo xssafe($option['harga'] ?? 0); ?>">
+                                                        <?php echo xssafe($label); ?>
                                                     </option>
                                                     <?php
                                                         }
@@ -206,14 +210,50 @@ $redirect_to = $this->redirect_to;
 ); ?>" type="number" placeholder="Enter Jumlah" step="1"  required="" name="transaksi_detail[row<?php echo $row; ?>][jumlah]"  class="form-control " />
                                                 </div>
                                             </td>
+                                        <td class="text-right font-weight-bold transaction-line-total">Rp 0</td>
                                             <th class="text-center">
                                                 <button type="button" class="close btn-remove-table-row">&times;</button>
                                             </th>
                                         </tr>
                                     </template>
+                                    <div class="d-flex justify-content-end align-items-center border-top pt-3 mt-2">
+                                        <span class="mr-3 text-muted">Total transaksi</span>
+                                        <strong id="transaction-grand-total" class="h5 mb-0">Rp 0</strong>
+                                    </div>
                                 </div>
                             </div>
                         </div>
                     </div>
                 </div>
             </section>
+<script>
+(function () {
+    var form = document.getElementById('transaksi-add-form');
+    if (!form) return;
+    var formatRupiah = new Intl.NumberFormat('id-ID', { maximumFractionDigits: 0 });
+    function updateTransactionTotal() {
+        var total = 0;
+        form.querySelectorAll('tbody tr.input-row').forEach(function (row) {
+            var product = row.querySelector('select[name*="[id_barang]"]');
+            var quantity = row.querySelector('input[name*="[jumlah]"]');
+            var option = product && product.options[product.selectedIndex];
+            var price = option ? parseFloat(option.getAttribute('data-price') || '0') : 0;
+            var qty = quantity ? parseInt(quantity.value || '0', 10) : 0;
+            var subtotal = price * Math.max(0, qty);
+            total += subtotal;
+            var lineTotal = row.querySelector('.transaction-line-total');
+            if (lineTotal) lineTotal.textContent = 'Rp ' + formatRupiah.format(subtotal);
+        });
+        var totalElement = document.getElementById('transaction-grand-total');
+        if (totalElement) totalElement.textContent = 'Rp ' + formatRupiah.format(total);
+    }
+    form.addEventListener('change', updateTransactionTotal);
+    form.addEventListener('input', updateTransactionTotal);
+    form.addEventListener('click', function (event) {
+        if (event.target.closest('.btn-add-table-row') || event.target.closest('.btn-remove-table-row')) {
+            window.setTimeout(updateTransactionTotal, 0);
+        }
+    });
+    updateTransactionTotal();
+})();
+</script>

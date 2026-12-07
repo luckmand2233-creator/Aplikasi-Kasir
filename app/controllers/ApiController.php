@@ -25,8 +25,19 @@ class ApiController extends BaseController
             render_error('API action not found', 404);
             return;
         }
-        if (!user_login_status() && strpos($action, '_option_list') !== false) {
+        $required_access = [
+            'pelanggan_nama_pelanggan_option_list' => 'pelanggan/list',
+            'transaksi_id_pelanggan_option_list' => 'transaksi/add',
+            'transaksi_detail_id_barang_option_list' => 'transaksi/add',
+            'user_nama_value_exist' => 'user/add',
+            'user_email_value_exist' => 'user/add'
+        ];
+        if (!user_login_status()) {
             render_error('Authentication required', 401);
+            return;
+        }
+        if (!ACL::is_allowed($required_access[$action])) {
+            render_error('Akses ditolak untuk role akun ini.', 403);
             return;
         }
         $model = new SharedController();

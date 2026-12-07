@@ -39,12 +39,6 @@ class Menu
         ],
 
         [
-            'path' => 'keluhan',
-            'label' => 'Komplain & Koreksi',
-            'icon' => ''
-        ],
-
-        [
             'path' => 'transaksi_detail',
             'label' => 'Detail Transaksi',
             'icon' => ''
@@ -112,15 +106,7 @@ class Menu
     ];
 
     public static $role = [
-        [
-            'id' => 1,
-            'value' => 'Karyawan',
-            'label' => 'Karyawan'
-        ],
-        [
-            'id' => 2,
-            'value' => 'Operasional',
-            'label' => 'Operasional'
-        ]
+        ['id' => 1, 'value' => 'Kasir', 'label' => 'Kasir'],
+        ['id' => 2, 'value' => 'Owner', 'label' => 'Owner']
     ];
 }
