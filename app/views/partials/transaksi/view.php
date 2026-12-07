@@ -195,7 +195,7 @@ $show_export_btn = $this->show_export_btn;
                                     <div class="col-md-12 comp-grid">
                                         <div class=" ">
                                             <?php $this->render_page(
-                                                "transaksi_detail/list/transaksi_detail.id_transaksi/$data[id_transaksi]?limit_count=20",
+                                                "transaksi_detail/list/id_transaksi/$data[id_transaksi]?limit_count=20",
                                                 ['show_header' => false, 'show_footer' => false]
                                             ); ?>
                                         </div>
